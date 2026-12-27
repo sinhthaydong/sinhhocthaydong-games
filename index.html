@@ -9,7 +9,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
-    /* Custom visual tokens & effects matching the pastel educator dashboard */
     :root {
       --bg-grad: linear-gradient(135deg, #ede9fe 0%, #fce7f3 48%, #e0f2fe 100%);
     }
@@ -49,7 +48,6 @@
       transition: transform 0.15s ease, filter 0.15s ease;
     }
     .btn-primary-grad:hover { filter: brightness(1.06); transform: translateY(-1px); }
-    .btn-primary-grad:active { transform: translateY(0); }
     .btn-ready-grad {
       background: linear-gradient(135deg, #16a34a 0%, #059669 100%);
       box-shadow: 0 8px 18px -6px rgba(22, 163, 74, 0.5);
@@ -65,11 +63,9 @@
   </style>
 </head>
 <body class="antialiased selection:bg-indigo-200 selection:text-indigo-950">
-  <!-- Thanh điều hướng phía trên -->
   <header class="glass-nav sticky top-0 z-40">
     <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
       <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <!-- Logo & thương hiệu -->
         <div class="flex items-center justify-between gap-3">
           <button type="button" id="brandHomeBtn" class="flex items-center gap-3 text-left group">
             <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 text-white shadow-md shadow-indigo-300/60 group-hover:scale-105 transition">
@@ -91,19 +87,13 @@
           </button>
         </div>
 
-        <!-- Tìm kiếm + Bộ lọc danh mục + Quản lý -->
         <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
           <div class="relative flex-1 sm:w-60 sm:flex-initial">
             <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <circle cx="11" cy="11" r="7" />
               <path stroke-linecap="round" d="M21 21l-4.35-4.35" />
             </svg>
-            <input
-              type="search"
-              id="searchInput"
-              placeholder="Tìm tên game, kỹ năng..."
-              class="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-            />
+            <input type="search" id="searchInput" placeholder="Tìm tên game, kỹ năng..." class="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" />
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5" id="categoryBar" role="tablist" aria-label="Bộ lọc danh mục">
@@ -124,15 +114,12 @@
     </div>
   </header>
 
-  <!-- Nội dung chính -->
   <main class="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8 space-y-7">
-    <!-- Thông báo phản hồi nhẹ -->
     <div id="toastBar" class="hidden rounded-2xl border border-indigo-200 bg-white/95 px-4 py-3 text-sm font-semibold text-indigo-950 shadow-sm flex items-center justify-between gap-3">
       <span id="toastText"></span>
       <button type="button" id="toastCloseBtn" class="text-xs font-bold text-indigo-600 hover:underline">Đóng</button>
     </div>
 
-    <!-- Thẻ nổi bật đầu tiên: Bộ Game Cốt Lõi — Đã sẵn sàng -->
     <section class="featured-card rounded-[28px] p-5 sm:p-7">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
         <div class="space-y-2.5 max-w-2xl">
@@ -149,7 +136,6 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 lg:w-[540px] shrink-0">
-          <!-- Liên kết nhanh 1: Trắc nghiệm nhanh -->
           <div class="rounded-2xl bg-white p-4 border border-emerald-200/80 shadow-sm flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-center justify-between gap-2">
@@ -163,16 +149,11 @@
               <p class="mt-1 text-xs text-slate-500 line-clamp-2">Multiple Choice / SUNHHOCTHAYDONG — nhập Word/PDF, đếm ngược, âm thanh.</p>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" data-launch-id="mcq-core" class="launch-btn flex-1 rounded-xl btn-ready-grad px-3 py-2 text-xs font-extrabold text-white">
-                Bắt đầu
-              </button>
-              <button type="button" data-edit-id="mcq-core" class="edit-btn rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100" title="Sửa đường dẫn">
-                Link
-              </button>
+              <button type="button" data-launch-id="mcq-core" class="launch-btn flex-1 rounded-xl btn-ready-grad px-3 py-2 text-xs font-extrabold text-white">Bắt đầu</button>
+              <button type="button" data-edit-id="mcq-core" class="edit-btn rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100">Link</button>
             </div>
           </div>
 
-          <!-- Liên kết nhanh 2: Đúng / Sai -->
           <div class="rounded-2xl bg-white p-4 border border-emerald-200/80 shadow-sm flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-center justify-between gap-2">
@@ -182,23 +163,18 @@
                 </span>
                 <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">Sẵn sàng</span>
               </div>
-              <h2 class="mt-1.5 text-base font-extrabold text-slate-900">Đúng / Sai (index_11.html)</h2>
+              <h2 class="mt-1.5 text-base font-extrabold text-slate-900">Đúng / Sai (index.html)</h2>
               <p class="mt-1 text-xs text-slate-500 line-clamp-2">Bảng TT | Phát biểu | Đúng | Sai, kiểm tra từng ý, hiện đáp án, DOCX/PDF/OCR.</p>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" data-launch-id="tf-core" class="launch-btn flex-1 rounded-xl btn-ready-grad px-3 py-2 text-xs font-extrabold text-white">
-                Bắt đầu
-              </button>
-              <button type="button" data-edit-id="tf-core" class="edit-btn rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100" title="Sửa đường dẫn">
-                Link
-              </button>
+              <button type="button" data-launch-id="tf-core" class="launch-btn flex-1 rounded-xl btn-ready-grad px-3 py-2 text-xs font-extrabold text-white">Bắt đầu</button>
+              <button type="button" data-edit-id="tf-core" class="edit-btn rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100">Link</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Tiêu đề lưới game & thống kê -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
       <div>
         <h2 class="text-xl font-extrabold text-slate-900">Tất cả trò chơi tương tác</h2>
@@ -211,24 +187,18 @@
       </div>
     </div>
 
-    <!-- Lưới game responsive: 4 cột desktop, 2 cột tablet, 1 cột mobile -->
     <section id="gameGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></section>
 
-    <!-- Trạng thái rỗng khi tìm kiếm không khớp -->
     <div id="emptyState" class="hidden game-card p-10 text-center space-y-3">
       <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 font-black text-xl">?</div>
       <h3 class="text-lg font-extrabold text-slate-900">Không tìm thấy trò chơi phù hợp</h3>
       <p class="text-sm text-slate-500">Thử đổi từ khóa tìm kiếm hoặc chọn lại danh mục “Tất cả”.</p>
-      <button type="button" id="clearFilterBtn" class="rounded-xl btn-primary-grad px-4 py-2 text-sm font-bold text-white">
-        Xóa bộ lọc
-      </button>
+      <button type="button" id="clearFilterBtn" class="rounded-xl btn-primary-grad px-4 py-2 text-sm font-bold text-white">Xóa bộ lọc</button>
     </div>
   </main>
 
-  <!-- Modal trình chơi nhúng (iframe + fallback cấu hình URL) -->
   <div id="playerModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm p-2 sm:p-5 flex items-center justify-center">
     <div class="flex h-[94vh] w-full max-w-7xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl border border-slate-200">
-      <!-- Thanh điều khiển trình chơi -->
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
         <div class="flex items-center gap-2.5 min-w-0">
           <button type="button" id="backPortalBtn" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-extrabold text-white hover:bg-slate-800 shrink-0">
@@ -236,58 +206,44 @@
           </button>
           <div class="min-w-0">
             <div id="playerTitle" class="truncate text-sm sm:text-base font-extrabold text-slate-900">Tên game</div>
-            <div id="playerUrlLabel" class="truncate text-[11px] font-medium text-slate-500">./path/index.html</div>
+            <div id="playerUrlLabel" class="truncate text-[11px] font-medium text-slate-500">./trò chơi/...</div>
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" id="playerConfigBtn" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100">
-            Đổi đường dẫn
-          </button>
-          <a id="playerNewTabLink" href="#" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-700">
-            Mở tab mới ↗
-          </a>
+          <button type="button" id="playerConfigBtn" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100">Đổi đường dẫn</button>
+          <a id="playerNewTabLink" href="#" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-700">Mở tab mới ↗</a>
         </div>
       </div>
 
-      <!-- Khung nhúng iframe -->
       <div class="relative flex-1 bg-slate-100">
         <iframe id="gameIframe" class="h-full w-full border-0 bg-white" title="Trình chơi game"></iframe>
 
-        <!-- Hướng dẫn & cấu hình nhanh khi file chưa tồn tại ở local/GitHub Pages -->
         <div id="fallbackOverlay" class="hidden absolute inset-0 flex items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-emerald-50 p-4 sm:p-8 overflow-y-auto">
           <div class="w-full max-w-2xl rounded-3xl border border-amber-200 bg-white p-6 sm:p-8 shadow-xl space-y-5">
             <div class="flex items-start gap-3.5">
               <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-800 font-black text-xl">!</div>
               <div>
-                <span class="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-900">Chưa tìm thấy tệp hoặc bị chặn nhúng</span>
-                <h3 class="mt-1 text-xl font-extrabold text-slate-900">Hướng dẫn gắn đường dẫn game trên GitHub Pages / Local</h3>
+                <span class="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-900">Kiểm tra đường dẫn game</span>
+                <h3 class="mt-1 text-xl font-extrabold text-slate-900">Gắn lại đường dẫn game nếu chưa mở được</h3>
                 <p id="fallbackReason" class="mt-1 text-sm text-slate-600">
-                  Trình duyệt chưa tải được tệp game tại đường dẫn hiện tại. Hãy kiểm tra lại cấu trúc thư mục hoặc dán URL/đường dẫn trực tiếp bên dưới.
+                  Nếu trang báo 404 trong khung, hãy thử nút “Mở tab mới ↗” hoặc dán đúng đường dẫn bên dưới.
                 </p>
               </div>
             </div>
 
             <div class="rounded-2xl bg-slate-900 p-4 text-xs text-emerald-300 font-mono space-y-1 overflow-x-auto">
-              <div>kho-game/</div>
-              <div>├── index.html                 &lt;-- Cổng game này</div>
-              <div>├── trac-nghiem/index.html     &lt;-- Game Trắc nghiệm nhanh</div>
-              <div>└── dung-sai/index_11.html     &lt;-- Game Đúng / Sai</div>
+              <div>sinhhocthaydong-games/</div>
+              <div>├── index.html</div>
+              <div>└── trò chơi/</div>
+              <div>    ├── Nhieu-lua-chon/index.html</div>
+              <div>    └── Dung-sai/index.html</div>
             </div>
 
             <div class="space-y-2">
-              <label for="fallbackUrlInput" class="block text-xs font-extrabold uppercase tracking-wide text-slate-700">
-                Đường dẫn tương đối hoặc URL đầy đủ của game
-              </label>
+              <label for="fallbackUrlInput" class="block text-xs font-extrabold uppercase tracking-wide text-slate-700">Đường dẫn tương đối hoặc URL đầy đủ</label>
               <div class="flex flex-col sm:flex-row gap-2">
-                <input
-                  type="text"
-                  id="fallbackUrlInput"
-                  placeholder="./dung-sai/index_11.html hoặc https://..."
-                  class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-                />
-                <button type="button" id="saveFallbackUrlBtn" class="rounded-xl btn-ready-grad px-5 py-2.5 text-sm font-extrabold text-white whitespace-nowrap">
-                  Lưu &amp; Tải lại
-                </button>
+                <input type="text" id="fallbackUrlInput" placeholder="./trò chơi/Dung-sai/index.html" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" />
+                <button type="button" id="saveFallbackUrlBtn" class="rounded-xl btn-ready-grad px-5 py-2.5 text-sm font-extrabold text-white whitespace-nowrap">Lưu &amp; Tải lại</button>
               </div>
             </div>
           </div>
@@ -296,25 +252,21 @@
     </div>
   </div>
 
-  <!-- Modal Thêm / Sửa / Xuất / Nhập danh sách game (JSON/Link) -->
   <div id="managerModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm p-4 flex items-center justify-center overflow-y-auto">
     <div class="my-auto w-full max-w-3xl rounded-3xl bg-white p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-5">
       <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
           <h3 id="managerModalTitle" class="text-xl font-black text-slate-900">Quản lý danh sách game (JSON / Link)</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Lưu tự động trong trình duyệt với khóa <code class="font-mono text-indigo-700">SUNH_PORTAL_GAMES_V1</code>.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Lưu tự động trong trình duyệt với khóa <code class="font-mono text-indigo-700">SUNH_PORTAL_GAMES_V2</code>.</p>
         </div>
-        <button type="button" id="closeManagerBtn" class="rounded-xl bg-slate-100 px-3 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-200">
-          Đóng ✕
-        </button>
+        <button type="button" id="closeManagerBtn" class="rounded-xl bg-slate-100 px-3 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-200">Đóng ✕</button>
       </div>
 
-      <!-- Form thêm / sửa game -->
       <form id="gameForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <input type="hidden" id="editGameId" />
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Tên game *</label>
-          <input type="text" id="gameTitleInput" required placeholder="VD: Vòng quay gọi tên" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <input type="text" id="gameTitleInput" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Danh mục</label>
@@ -333,70 +285,55 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Đường dẫn / URL game</label>
-          <input type="text" id="gameUrlInput" placeholder="./dung-sai/index_11.html" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <input type="text" id="gameUrlInput" placeholder="./trò chơi/Dung-sai/index.html" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
         <div class="sm:col-span-2">
           <label class="block text-xs font-bold text-slate-700 mb-1">Mô tả ngắn cho học sinh THCS *</label>
-          <textarea id="gameDescInput" rows="2" required placeholder="Mô tả ngắn gọn cách chơi..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+          <textarea id="gameDescInput" rows="2" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
         </div>
         <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 pt-1">
           <div class="flex items-center gap-2">
-            <button type="submit" class="rounded-xl btn-ready-grad px-5 py-2.5 text-sm font-extrabold text-white">
-              Lưu game
-            </button>
-            <button type="button" id="resetFormBtn" class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-100">
-              Xóa form
-            </button>
+            <button type="submit" class="rounded-xl btn-ready-grad px-5 py-2.5 text-sm font-extrabold text-white">Lưu game</button>
+            <button type="button" id="resetFormBtn" class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-100">Xóa form</button>
           </div>
-          <button type="button" id="deleteEditingGameBtn" class="hidden rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-rose-700">
-            Xóa game này
-          </button>
+          <button type="button" id="deleteEditingGameBtn" class="hidden rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-rose-700">Xóa game này</button>
         </div>
       </form>
 
-      <!-- Xuất / Nhập JSON -->
       <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-extrabold uppercase tracking-wide text-slate-700">Sao lưu &amp; Nhập hàng loạt (JSON)</span>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="exportJsonBtn" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100">
-              Xuất JSON
-            </button>
-            <button type="button" id="importJsonBtn" class="rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700">
-              Nhập JSON từ ô dưới
-            </button>
+            <button type="button" id="exportJsonBtn" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100">Xuất JSON</button>
+            <button type="button" id="importJsonBtn" class="rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700">Nhập JSON từ ô dưới</button>
           </div>
         </div>
-        <textarea id="jsonIOArea" rows="4" placeholder='[{"id":"...","title":"...","category":"mcq","status":"ready","url":"./...","desc":"..."}]' class="w-full rounded-xl border border-slate-300 bg-white p-2.5 font-mono text-xs text-slate-800"></textarea>
+        <textarea id="jsonIOArea" rows="4" class="w-full rounded-xl border border-slate-300 bg-white p-2.5 font-mono text-xs text-slate-800"></textarea>
       </div>
     </div>
   </div>
 
   <script>
     (function () {
-      const STORAGE_KEY = "SUNH_PORTAL_GAMES_V1";
+      const STORAGE_KEY = "SUNH_PORTAL_GAMES_V2";
 
-      /**
-       * Danh sách game mặc định gồm 2 game cốt lõi đã hoàn thiện
-       * và các slot mở rộng cho lớp học THCS.
-       */
       const DEFAULT_GAMES = [
         {
           id: "mcq-core",
           title: "Trắc nghiệm nhanh",
           category: "mcq",
           status: "ready",
-          url: "./trac-nghiem/index.html",
+          url: "./trò chơi/Nhieu-lua-chon/index.html",
           icon: "mcq",
           accent: "from-indigo-500 to-violet-600",
           desc: "Multiple Choice / SUNHHOCTHAYDONG — nhập Word/PDF, đếm ngược, âm thanh phản hồi."
         },
         {
           id: "tf-core",
-          title: "Đúng / Sai (index_11.html)",
+          title: "Đúng / Sai (index.html)",
           category: "tf",
           status: "ready",
-          url: "./dung-sai/index_11.html",
+          url: "./trò chơi/Dung-sai/index.html",
           icon: "tf",
           accent: "from-emerald-500 to-teal-600",
           desc: "Bảng TT | Phát biểu | Đúng | Sai, kiểm tra từng ý, hiện đáp án, DOCX/PDF/OCR."
@@ -406,7 +343,7 @@
           title: "Vòng quay gọi tên",
           category: "upcoming",
           status: "upcoming",
-          url: "./vong-quay/index.html",
+          url: "./trò chơi/Vong-quay/index.html",
           icon: "wheel",
           accent: "from-amber-500 to-orange-500",
           desc: "Quay số ngẫu nhiên gọi học sinh trả lời miệng hoặc lên bảng thảo luận."
@@ -416,7 +353,7 @@
           title: "Lật mảnh ghép",
           category: "mcq",
           status: "upcoming",
-          url: "./lat-manh-ghep/index.html",
+          url: "./trò chơi/Lat-manh-ghep/index.html",
           icon: "tiles",
           accent: "from-pink-500 to-rose-500",
           desc: "Lật từng ô mở dần hình ảnh sinh vật/sơ đồ sau khi trả lời đúng câu hỏi."
@@ -426,7 +363,7 @@
           title: "Dò mìn tri thức",
           category: "mcq",
           status: "upcoming",
-          url: "./do-min/index.html",
+          url: "./trò chơi/Do-min/index.html",
           icon: "mine",
           accent: "from-slate-700 to-zinc-800",
           desc: "Vượt lưới ô chữ với số lượt sai giới hạn, kết hợp câu hỏi củng cố kiến thức."
@@ -436,7 +373,7 @@
           title: "Đoàn tàu tri thức",
           category: "tf",
           status: "upcoming",
-          url: "./doan-tau/index.html",
+          url: "./trò chơi/Doan-tau/index.html",
           icon: "train",
           accent: "from-sky-500 to-blue-600",
           desc: "Ghép đúng các toa phát biểu Đúng/Sai theo thứ tự để tàu khởi hành an toàn."
@@ -446,7 +383,7 @@
           title: "Ghép cặp sinh học",
           category: "upcoming",
           status: "upcoming",
-          url: "./ghep-cap/index.html",
+          url: "./trò chơi/Ghep-cap/index.html",
           icon: "pair",
           accent: "from-lime-600 to-emerald-600",
           desc: "Nối khái niệm — chức năng, cơ quan — hệ cơ quan hoặc thuật ngữ khoa học."
@@ -456,7 +393,7 @@
           title: "Đua tiếp sức",
           category: "upcoming",
           status: "upcoming",
-          url: "./dua-tiep-suc/index.html",
+          url: "./trò chơi/Dua-tiep-suc/index.html",
           icon: "relay",
           accent: "from-purple-600 to-fuchsia-600",
           desc: "Thi đua theo tổ/đội: mỗi thành viên giải nhanh một chặng để về đích."
@@ -467,9 +404,23 @@
       let activeCategory = "all";
       let searchQuery = "";
       let currentLaunchingId = null;
-      let iframeLoadTimer = null;
 
       const $ = (id) => document.getElementById(id);
+
+      function cloneData(list) {
+        return JSON.parse(JSON.stringify(list));
+      }
+
+      function encodeGameUrl(url) {
+        const raw = String(url || "").trim();
+        if (!raw) return "";
+        if (/^https?:\/\//i.test(raw)) return raw;
+        try {
+          return encodeURI(decodeURI(raw));
+        } catch {
+          return encodeURI(raw);
+        }
+      }
 
       function escapeHtml(str) {
         return String(str ?? "").replace(/[&<>"']/g, (m) => ({
@@ -486,20 +437,14 @@
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) {
-            games = structuredClone(DEFAULT_GAMES);
+            games = cloneData(DEFAULT_GAMES);
             saveGames();
             return;
           }
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) {
-            games = parsed;
-          } else {
-            games = structuredClone(DEFAULT_GAMES);
-            saveGames();
-          }
-        } catch (err) {
-          console.error("Lỗi đọc localStorage:", err);
-          games = structuredClone(DEFAULT_GAMES);
+          games = Array.isArray(parsed) && parsed.length ? parsed : cloneData(DEFAULT_GAMES);
+        } catch {
+          games = cloneData(DEFAULT_GAMES);
         }
       }
 
@@ -507,7 +452,7 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
         } catch (err) {
-          showToast("Không thể lưu danh sách game vào localStorage: " + err.message);
+          showToast("Không thể lưu danh sách game: " + err.message);
         }
       }
 
@@ -568,20 +513,15 @@
                   </div>
                   <div class="flex flex-col items-end gap-1.5">
                     ${badgeHtml}
-                    <button type="button" data-edit-id="${escapeHtml(g.id)}" class="edit-btn text-[11px] font-bold text-slate-400 hover:text-indigo-600">
-                      Sửa
-                    </button>
+                    <button type="button" data-edit-id="${escapeHtml(g.id)}" class="edit-btn text-[11px] font-bold text-slate-400 hover:text-indigo-600">Sửa</button>
                   </div>
                 </div>
                 <h3 class="mt-4 text-lg font-extrabold text-slate-900 leading-snug">${escapeHtml(g.title)}</h3>
                 <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">${escapeHtml(g.desc)}</p>
               </div>
-
               <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                 <span class="truncate text-[11px] font-mono text-slate-400" title="${escapeHtml(g.url || "")}">${escapeHtml(g.url || "Chưa gắn link")}</span>
-                <button type="button" data-launch-id="${escapeHtml(g.id)}" class="launch-btn shrink-0 rounded-xl px-4 py-2 text-xs font-extrabold ${btnClass}">
-                  ${btnLabel}
-                </button>
+                <button type="button" data-launch-id="${escapeHtml(g.id)}" class="launch-btn shrink-0 rounded-xl px-4 py-2 text-xs font-extrabold ${btnClass}">${btnLabel}</button>
               </div>
             </article>
           `;
@@ -593,43 +533,23 @@
         if (!game) return;
         currentLaunchingId = game.id;
 
+        const safeUrl = encodeGameUrl(game.url);
         $("playerTitle").textContent = game.title;
         $("playerUrlLabel").textContent = game.url || "(Chưa cấu hình đường dẫn)";
         $("fallbackUrlInput").value = game.url || "";
-        $("playerNewTabLink").href = game.url || "#";
+        $("playerNewTabLink").href = safeUrl || "#";
         $("fallbackOverlay").classList.add("hidden");
         $("playerModal").classList.remove("hidden");
 
-        if (!game.url) {
-          $("fallbackReason").textContent = "Trò chơi này chưa có đường dẫn. Hãy nhập đường dẫn file (VD: ./dung-sai/index_11.html) hoặc URL bên dưới.";
+        if (!safeUrl) {
           $("fallbackOverlay").classList.remove("hidden");
           $("gameIframe").src = "about:blank";
           return;
         }
-
-        // Thử nạp iframe; nếu chạy file:// hoặc đường dẫn chưa tồn tại thì hiện hướng dẫn fallback
-        clearTimeout(iframeLoadTimer);
-        $("gameIframe").src = game.url;
-
-        iframeLoadTimer = setTimeout(() => {
-          try {
-            const doc = $("gameIframe").contentDocument;
-            if (!doc || !doc.body || doc.body.innerHTML.trim() === "") {
-              $("fallbackOverlay").classList.remove("hidden");
-            }
-          } catch {
-            // Cross-origin iframe đang tải bình thường
-          }
-        }, 2400);
+        $("gameIframe").src = safeUrl;
       }
 
-      $("gameIframe").addEventListener("error", () => {
-        clearTimeout(iframeLoadTimer);
-        $("fallbackOverlay").classList.remove("hidden");
-      });
-
       function closePlayer() {
-        clearTimeout(iframeLoadTimer);
         $("playerModal").classList.add("hidden");
         $("gameIframe").src = "about:blank";
         currentLaunchingId = null;
@@ -662,7 +582,6 @@
         $("managerModal").classList.add("hidden");
       }
 
-      // Delegation cho các nút Bắt đầu & Sửa trên toàn trang
       document.addEventListener("click", (e) => {
         const launchBtn = e.target.closest(".launch-btn");
         if (launchBtn) {
@@ -670,19 +589,14 @@
           return;
         }
         const editBtn = e.target.closest(".edit-btn");
-        if (editBtn) {
-          openManager(editBtn.dataset.editId);
-        }
+        if (editBtn) openManager(editBtn.dataset.editId);
       });
 
-      // Bộ lọc danh mục & tìm kiếm
       $("categoryBar").addEventListener("click", (e) => {
         const btn = e.target.closest(".pill-btn");
         if (!btn) return;
         activeCategory = btn.dataset.cat;
-        document.querySelectorAll("#categoryBar .pill-btn").forEach((b) => {
-          b.classList.toggle("active", b === btn);
-        });
+        document.querySelectorAll("#categoryBar .pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
         renderGrid();
       });
 
@@ -695,29 +609,21 @@
         searchQuery = "";
         activeCategory = "all";
         $("searchInput").value = "";
-        document.querySelectorAll("#categoryBar .pill-btn").forEach((b) => {
-          b.classList.toggle("active", b.dataset.cat === "all");
-        });
+        document.querySelectorAll("#categoryBar .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.cat === "all"));
         renderGrid();
       });
 
-      $("brandHomeBtn").addEventListener("click", () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
+      $("brandHomeBtn").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
       $("resetDefaultBtn").addEventListener("click", () => {
-        games = structuredClone(DEFAULT_GAMES);
+        games = cloneData(DEFAULT_GAMES);
         saveGames();
         renderGrid();
         showToast("Đã khôi phục danh sách game mặc định.");
       });
 
-      // Điều khiển modal trình chơi
       $("backPortalBtn").addEventListener("click", closePlayer);
-      $("playerConfigBtn").addEventListener("click", () => {
-        $("fallbackReason").textContent = "Cập nhật đường dẫn file hoặc URL cho trò chơi hiện tại:";
-        $("fallbackOverlay").classList.toggle("hidden");
-      });
+      $("playerConfigBtn").addEventListener("click", () => $("fallbackOverlay").classList.toggle("hidden"));
       $("saveFallbackUrlBtn").addEventListener("click", () => {
         const nextUrl = $("fallbackUrlInput").value.trim();
         if (!currentLaunchingId) return;
@@ -731,7 +637,6 @@
         showToast("Đã cập nhật đường dẫn game.");
       });
 
-      // Điều khiển modal quản lý game
       $("openManagerBtn").addEventListener("click", () => openManager(null));
       $("openManagerMobileBtn").addEventListener("click", () => openManager(null));
       $("closeManagerBtn").addEventListener("click", closeManager);
@@ -745,23 +650,14 @@
         const url = $("gameUrlInput").value.trim();
         const desc = $("gameDescInput").value.trim();
         const editId = $("editGameId").value;
-
         if (!title || !desc) return;
 
         if (editId) {
           const idx = games.findIndex((g) => g.id === editId);
-          if (idx !== -1) {
-            games[idx] = { ...games[idx], title, category, status, url, desc };
-          }
+          if (idx !== -1) games[idx] = { ...games[idx], title, category, status, url, desc };
           showToast(`Đã cập nhật "${title}".`);
         } else {
-          const accents = [
-            "from-indigo-500 to-violet-600",
-            "from-emerald-500 to-teal-600",
-            "from-amber-500 to-orange-500",
-            "from-pink-500 to-rose-500",
-            "from-sky-500 to-blue-600"
-          ];
+          const accents = ["from-indigo-500 to-violet-600", "from-emerald-500 to-teal-600", "from-amber-500 to-orange-500", "from-pink-500 to-rose-500", "from-sky-500 to-blue-600"];
           games.unshift({
             id: "game-" + Date.now(),
             title,
@@ -774,7 +670,6 @@
           });
           showToast(`Đã thêm "${title}" vào kho game.`);
         }
-
         saveGames();
         renderGrid();
         closeManager();
@@ -793,24 +688,15 @@
       $("exportJsonBtn").addEventListener("click", () => {
         const jsonStr = JSON.stringify(games, null, 2);
         $("jsonIOArea").value = jsonStr;
-        try {
-          const ta = document.createElement("textarea");
-          ta.value = jsonStr;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand("copy");
-          document.body.removeChild(ta);
-          showToast("Đã xuất JSON ra ô văn bản và sao chép vào clipboard.");
-        } catch {
-          showToast("Đã xuất JSON ra ô văn bản.");
-        }
+        navigator.clipboard?.writeText(jsonStr).catch(() => {});
+        showToast("Đã xuất JSON ra ô văn bản.");
       });
 
       $("importJsonBtn").addEventListener("click", () => {
         try {
           const parsed = JSON.parse($("jsonIOArea").value);
           if (!Array.isArray(parsed) || !parsed.length) {
-            showToast("JSON phải là một mảng gồm ít nhất 1 game.");
+            showToast("JSON phải là mảng có ít nhất 1 game.");
             return;
           }
           games = parsed.map((item, i) => ({
@@ -832,9 +718,7 @@
         }
       });
 
-      $("toastCloseBtn").addEventListener("click", () => {
-        $("toastBar").classList.add("hidden");
-      });
+      $("toastCloseBtn").addEventListener("click", () => $("toastBar").classList.add("hidden"));
 
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
