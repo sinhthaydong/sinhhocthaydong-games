@@ -3,310 +3,109 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sinhhocthaydong — Kho Game Tương Tác</title>
+  <title>Sinhhocthaydong — Kho Game</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-grad: linear-gradient(135deg, #ede9fe 0%, #fce7f3 48%, #e0f2fe 100%);
+      --bg-grad: radial-gradient(circle at top left, #eef2ff 0%, #f8fafc 45%, #ecfdf5 100%);
     }
     html, body {
-      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg-grad);
       min-height: 100vh;
       color: #0f172a;
-      overflow-x: hidden;
     }
     .glass-nav {
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
-    }
-    .game-card {
-      background: #ffffff;
-      border-radius: 24px;
-      border: 1px solid rgba(226, 232, 240, 0.9);
-      box-shadow: 0 12px 30px -10px rgba(79, 70, 229, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
-    }
-    .game-card:hover {
-      transform: translateY(-6px);
-      box-shadow: 0 22px 42px -12px rgba(79, 70, 229, 0.24), 0 10px 20px -8px rgba(15, 23, 42, 0.1);
-      border-color: rgba(129, 140, 248, 0.45);
-    }
-    .featured-card {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 253, 244, 0.96) 55%, rgba(239, 246, 255, 0.96) 100%);
-      border: 2px solid rgba(34, 197, 94, 0.35);
-      box-shadow: 0 18px 40px -14px rgba(22, 163, 74, 0.22), 0 8px 20px -8px rgba(2, 132, 199, 0.12);
-    }
-    .btn-primary-grad {
-      background: linear-gradient(135deg, #6366f1 0%, #7c3aed 100%);
-      box-shadow: 0 8px 18px -6px rgba(99, 102, 241, 0.55);
-      transition: transform 0.15s ease, filter 0.15s ease;
-    }
-    .btn-primary-grad:hover { filter: brightness(1.06); transform: translateY(-1px); }
-    .btn-primary-grad:active { transform: translateY(0); }
-    .btn-ready-grad {
-      background: linear-gradient(135deg, #16a34a 0%, #059669 100%);
-      box-shadow: 0 8px 18px -6px rgba(22, 163, 74, 0.5);
-      transition: transform 0.15s ease, filter 0.15s ease;
-    }
-    .btn-ready-grad:hover { filter: brightness(1.06); transform: translateY(-1px); }
-    .pill-btn.active {
-      background: #4f46e5;
-      color: #ffffff;
-      border-color: #4f46e5;
-      box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.45);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
     }
   </style>
 </head>
 <body class="antialiased selection:bg-indigo-200 selection:text-indigo-950">
   <header class="glass-nav sticky top-0 z-40">
-    <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
-      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div class="flex items-center justify-between gap-3">
-          <button type="button" id="brandHomeBtn" class="flex items-center gap-3 text-left group">
-            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 text-white shadow-md shadow-indigo-300/60 group-hover:scale-105 transition">
-              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-              </svg>
-            </div>
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">Sinhhocthaydong</span>
-                <span class="hidden sm:inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">Kho Game</span>
-              </div>
-              <p class="text-xs text-slate-500 font-medium">Cổng game tương tác cho lớp học THCS</p>
-            </div>
-          </button>
-
-          <button type="button" id="openManagerMobileBtn" class="lg:hidden inline-flex items-center gap-1.5 rounded-xl btn-primary-grad px-3.5 py-2 text-xs font-bold text-white">
-            <span>+ Thêm game</span>
-          </button>
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-lg font-bold text-white">
+          S
         </div>
-
-        <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
-          <div class="relative flex-1 sm:w-60 sm:flex-initial">
-            <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <circle cx="11" cy="11" r="7" />
-              <path stroke-linecap="round" d="M21 21l-4.35-4.35" />
-            </svg>
-            <input
-              type="search"
-              id="searchInput"
-              placeholder="Tìm tên game, kỹ năng..."
-              class="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-            />
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-lg font-extrabold tracking-tight text-slate-900">Sinhhocthaydong</span>
+            <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">Kho Game</span>
           </div>
-
-          <div class="flex flex-wrap items-center gap-1.5" id="categoryBar" role="tablist" aria-label="Bộ lọc danh mục">
-            <button type="button" data-cat="all" class="pill-btn active rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition">Tất cả</button>
-            <button type="button" data-cat="mcq" class="pill-btn rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition">Trắc nghiệm</button>
-            <button type="button" data-cat="tf" class="pill-btn rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition">Đúng/Sai</button>
-            <button type="button" data-cat="upcoming" class="pill-btn rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition">Sắp ra mắt</button>
-          </div>
-
-          <button type="button" id="openManagerBtn" class="hidden lg:inline-flex items-center gap-1.5 rounded-xl btn-primary-grad px-4 py-2 text-xs font-bold text-white whitespace-nowrap">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
-            Thêm game (JSON/Link)
-          </button>
+          <p class="text-xs text-slate-500">Cổng game tương tác cho lớp học THCS</p>
         </div>
+      </div>
+
+      <div class="flex flex-1 flex-wrap items-center justify-end gap-2 sm:flex-initial">
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Tìm tên game, kỹ năng..."
+          class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm outline-none focus:border-indigo-500 sm:w-56"
+        />
+        <div class="flex flex-wrap gap-1.5" id="filterBar">
+          <button data-filter="all" class="filter-btn rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white">Tất cả</button>
+          <button data-filter="mcq" class="filter-btn rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">Trắc nghiệm</button>
+          <button data-filter="tf" class="filter-btn rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">Đúng/Sai</button>
+          <button data-filter="upcoming" class="filter-btn rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">Sắp ra mắt</button>
+        </div>
+        <button
+          id="openAddModalBtn"
+          type="button"
+          class="rounded-xl bg-violet-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-violet-700"
+        >
+          + Thêm game
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8 space-y-7">
-    <div id="toastBar" class="hidden rounded-2xl border border-indigo-200 bg-white/95 px-4 py-3 text-sm font-semibold text-indigo-950 shadow-sm flex items-center justify-between gap-3">
-      <span id="toastText"></span>
-      <button type="button" id="toastCloseBtn" class="text-xs font-bold text-indigo-600 hover:underline">Đóng</button>
-    </div>
-
-    <section class="featured-card rounded-[28px] p-5 sm:p-7">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-        <div class="space-y-2.5 max-w-2xl">
-          <div class="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wide text-white shadow-sm">
-            <span class="h-2 w-2 rounded-full bg-lime-200 animate-pulse"></span>
-            Bộ Game Cốt Lõi — Đã sẵn sàng
-          </div>
-          <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+  <main class="mx-auto max-w-6xl space-y-8 px-4 py-7">
+    <section class="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-6 shadow-sm">
+      <div class="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white">
+        <span>●</span> BỘ GAME CỐT LÕI — ĐÃ SẴN SÀNG
+      </div>
+      <div class="mt-4 grid gap-6 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-5">
+          <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
             Khởi động nhanh 2 game đã hoàn thiện cho tiết học
           </h1>
-          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-            Cấu hình sẵn đường dẫn tương thích GitHub Pages và thư mục cục bộ. Thầy có thể mở chơi ngay trong khung nhúng hoặc chỉnh lại đường dẫn file bất kỳ lúc nào.
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">
+            Cấu hình sẵn đường dẫn tương thích GitHub Pages và thư mục cục bộ. Thầy có thể mở chơi ngay hoặc chỉnh lại đường dẫn file bất kỳ lúc nào.
           </p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 lg:w-[540px] shrink-0">
-          <div class="rounded-2xl bg-white p-4 border border-emerald-200/80 shadow-sm flex flex-col justify-between gap-3">
-            <div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-indigo-700">
-                  <span class="h-2.5 w-2.5 rounded-full bg-indigo-500"></span>
-                  GAME 01
-                </span>
-                <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">Sẵn sàng</span>
-              </div>
-              <h2 class="mt-1.5 text-base font-extrabold text-slate-900">Trắc nghiệm nhanh</h2>
-              <p class="mt-1 text-xs text-slate-500 line-clamp-2">Multiple Choice / Sinhhocthaydong — nhập Word/PDF, đếm ngược, âm thanh.</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" data-launch-id="mcq-core" class="launch-btn flex-1 rounded-xl btn-ready-grad px-3 py-2 text-xs font-extrabold text-white">
-                Bắt đầu
-              </button>
-              <button type="button" data-edit-id="mcq-core" class="edit-btn rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100" title="Sửa đường dẫn">
-                Link
-              </button>
-            </div>
-          </div>
-
-          <div class="rounded-2xl bg-white p-4 border border-emerald-200/80 shadow-sm flex flex-col justify-between gap-3">
-            <div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700">
-                  <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
-                  GAME 02
-                </span>
-                <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">Sẵn sàng</span>
-              </div>
-              <h2 class="mt-1.5 text-base font-extrabold text-slate-900">Đúng / Sai (index.html)</h2>
-              <p class="mt-1 text-xs text-slate-500 line-clamp-2">Bảng TT | Phát biểu | Đúng | Sai, kiểm tra từng ý, hiện đáp án, DOCX/PDF/OCR.</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" data-launch-id="tf-core" class="launch-btn flex-1 rounded-xl btn-ready-grad px-3 py-2 text-xs font-extrabold text-white">
-                Bắt đầu
-              </button>
-              <button type="button" data-edit-id="tf-core" class="edit-btn rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100" title="Sửa đường dẫn">
-                Link
-              </button>
-            </div>
-          </div>
-        </div>
+        <div class="grid gap-4 sm:grid-cols-2 lg:col-span-7" id="coreGamesBox"></div>
       </div>
     </section>
 
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-      <div>
-        <h2 class="text-xl font-extrabold text-slate-900">Tất cả trò chơi tương tác</h2>
-        <p id="statsText" class="text-sm text-slate-600">Đang hiển thị trò chơi...</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <button type="button" id="resetDefaultBtn" class="rounded-xl border border-white/80 bg-white/80 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-white shadow-sm">
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">Tất cả trò chơi tương tác</h2>
+          <p id="statusText" class="text-sm text-slate-500">Đang hiển thị trò chơi...</p>
+        </div>
+        <button
+          id="resetDefaultBtn"
+          type="button"
+          class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+        >
           Khôi phục danh sách mặc định
         </button>
       </div>
-    </div>
 
-    <section id="gameGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></section>
-
-    <div id="emptyState" class="hidden game-card p-10 text-center space-y-3">
-      <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 font-black text-xl">?</div>
-      <h3 class="text-lg font-extrabold text-slate-900">Không tìm thấy trò chơi phù hợp</h3>
-      <p class="text-sm text-slate-500">Thử đổi từ khóa tìm kiếm hoặc chọn lại danh mục “Tất cả”.</p>
-      <button type="button" id="clearFilterBtn" class="rounded-xl btn-primary-grad px-4 py-2 text-sm font-bold text-white">
-        Xóa bộ lọc
-      </button>
-    </div>
+      <div id="gamesGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
   </main>
 
-  <div id="playerModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm p-2 sm:p-5 flex items-center justify-center">
-    <div class="flex h-[94vh] w-full max-w-7xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl border border-slate-200">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <button type="button" id="backPortalBtn" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-extrabold text-white hover:bg-slate-800 shrink-0">
-            ← Quay lại cổng game
-          </button>
-          <div class="min-w-0">
-            <div id="playerTitle" class="truncate text-sm sm:text-base font-extrabold text-slate-900">Tên game</div>
-            <div id="playerUrlLabel" class="truncate text-[11px] font-medium text-slate-500">./path/index.html</div>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" id="playerConfigBtn" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100">
-            Đổi đường dẫn
-          </button>
-          <a id="playerNewTabLink" href="#" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-700">
-            Mở tab mới ↗
-          </a>
-        </div>
+  <!-- Modal thêm/sửa game -->
+  <div id="gameModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Thêm game mới</h3>
+        <button id="closeModalBtn" type="button" class="rounded-lg px-2 py-1 text-slate-500 hover:bg-slate-100">✕</button>
       </div>
 
-      <div class="relative flex-1 bg-slate-100">
-        <iframe id="gameIframe" class="h-full w-full border-0 bg-white" title="Trình chơi game"></iframe>
-
-        <div id="fallbackOverlay" class="hidden absolute inset-0 flex items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-emerald-50 p-4 sm:p-8 overflow-y-auto">
-          <div class="w-full max-w-2xl rounded-3xl border border-amber-200 bg-white p-6 sm:p-8 shadow-xl space-y-5">
-            <div class="flex items-start gap-3.5">
-              <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-800 font-black text-xl">!</div>
-              <div>
-                <span class="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-900">Chưa tìm thấy tệp hoặc bị chặn nhúng</span>
-                <h3 class="mt-1 text-xl font-extrabold text-slate-900">Hướng dẫn gắn đường dẫn game trên GitHub Pages / Local</h3>
-                <p id="fallbackReason" class="mt-1 text-sm text-slate-600">
-                  Trình duyệt chưa tải được tệp game tại đường dẫn hiện tại. Hãy kiểm tra lại cấu trúc thư mục hoặc dán URL/đường dẫn trực tiếp bên dưới.
-                </p>
-              </div>
-            </div>
-
-            <div class="rounded-2xl bg-slate-900 p-4 text-xs text-emerald-300 font-mono space-y-1 overflow-x-auto">
-              <div>sinhhocthaydong-games/</div>
-              <div>├── index.html                           &lt;-- Cổng game này</div>
-              <div>└── trò chơi/</div>
-              <div>    ├── Nhieu-lua-chon/index.html        &lt;-- Game Trắc nghiệm nhanh</div>
-              <div>    └── Dung-sai/index.html              &lt;-- Game Đúng / Sai</div>
-            </div>
-
-            <div class="space-y-2">
-              <label for="fallbackUrlInput" class="block text-xs font-extrabold uppercase tracking-wide text-slate-700">
-                Đường dẫn tương đối hoặc URL đầy đủ của game
-              </label>
-              <div class="flex flex-col sm:flex-row gap-2">
-                <input
-                  type="text"
-                  id="fallbackUrlInput"
-                  placeholder="./trò chơi/Dung-sai/index.html hoặc https://..."
-                  class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-                />
-                <button type="button" id="saveFallbackUrlBtn" class="rounded-xl btn-ready-grad px-5 py-2.5 text-sm font-extrabold text-white whitespace-nowrap">
-                  Lưu &amp; Tải lại
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="managerModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm p-4 flex items-center justify-center overflow-y-auto">
-    <div class="my-auto w-full max-w-3xl rounded-3xl bg-white p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-5">
-      <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
-        <div>
-          <h3 id="managerModalTitle" class="text-xl font-black text-slate-900">Quản lý danh sách game (JSON / Link)</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Lưu tự động trong trình duyệt với khóa <code class="font-mono text-indigo-700">SUNH_PORTAL_GAMES_V1</code>.</p>
-        </div>
-        <button type="button" id="closeManagerBtn" class="rounded-xl bg-slate-100 px-3 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-200">
-          Đóng ✕
-        </button>
-      </div>
-
-      <form id="gameForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <input type="hidden" id="editGameId" />
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Tên game *</label>
-          <input type="text" id="gameTitleInput" required placeholder="VD: Vòng quay gọi tên" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Danh mục</label>
-          <select id="gameCategoryInput" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white">
-            <option value="mcq">Trắc nghiệm</option>
-            <option value="tf">Đúng/Sai</option>
-            <option value="upcoming">Sắp ra mắt</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Trạng thái</label>
-          <select id="gameStatusInput" class="w-full rounded-xl border border
+      <form id="gameForm" class="grid grid
