@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SINHHOCTHAYDONG — Chế Độ Giấy (Quét Thẻ)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <style>
+    :root { --p:#6d28d9; --p-dark:#4c1d95; --blue:#0284c7; --ok:#16a34a; --bad:#dc2626; --bg:#f1f5f9; --text:#0f172a; --muted:#64748b; --border:#cbd5e1; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+    body { background:var(--bg); color:var(--text); min-height:100vh; }
+    .layout { display:grid; grid-template-columns:245px 1fr; min-height:100vh; }
+    @media (max-width:900px) { .layout { grid-template-columns:1fr; } }
+    body.scanner-mode .layout { display:none !important; }
+    body.scanner-mode #scannerFullscreen { display:flex !important; }
+    .sidebar { background:#fff; border-right:1px solid var(--border); padding:18px 14px; display:flex; flex-direction:column; gap:8px; }
+    .brand { font-weight:900; color:var(--p-dark); font-size:1.08rem; margin-bottom:6px; padding:0 6px; }
+    .nav-btn { width:100%; text-align:left; background:transparent; color:var(--text); border:none; border-radius:10px; padding:11px 12px; font-weight:700; cursor:pointer; font-size:.95rem; }
+    .nav-btn.active { background:var(--p); color:#fff; }
+    .main { padding:20px 24px; max-width:1260px; width:100%; }
+    .top-bar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px; }
+    h1 { font-size:1.35rem; color:var(--p-dark); }
+    button, select, input, textarea { border-radius:10px; font-family:inherit; }
+    button { border:none; padding:9px 14px; font-weight:700; cursor:pointer; background:var(--blue); color:#fff; font-size:.9rem; }
+    button.p { background:var(--p); } button.g { background:var(--ok); } button.r { background:var(--bad); }
+    button.o { background:#fff; color:var(--text); border:1.5px solid var(--border); }
+    input, select, textarea { border:1px solid #94a3b8; padding:8px 10px; background:#fff; color:var(--text); }
+    .view, .scan-stage { display:none; }
+    .view.active, .scan-stage.open { display:block; }
+    .class-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:16px; }
+    .class-card { background:#fff; border:2px solid var(--border); border-radius:16px; overflow:hidden; }
+    .class-hero { height:122px; background:linear-gradient(135deg,#7dd3fc,#bae6fd); position:relative; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px; }
+    .class-tag { position:absolute; left:10px; bottom:10px; background:rgba(15,23,42,.75); color:#fff; padding:3px 9px; border-radius:7px; font-weight:800; font-size:.85rem; }
+    .count-pill { background:#fff; color:var(--blue); padding:4px 12px; border-radius:999px; font-weight:800; font-size:.88rem; }
+    .class-body { padding:14px; }
+    .btn-scan-big { width:100%; padding:11px; font-size:1rem; margin-bottom:10px; }
+    .class-actions { display:flex; justify-content:space-between; gap:6px; font-size:.85rem; font-weight:700; flex-wrap:wrap; }
+    .class-actions span { cursor:pointer; }
+    .box { background:#fff; border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; }
+    .scan-top { background:#14532d; color:#fff; border-radius:14px; padding:14px 16px; margin-bottom:14px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; }
+    .pair-box { background:#f8fafc; border:1.5px solid var(--border); border-radius:12px; padding:10px 14px; display:flex; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap; }
+    .qr-clean-wrap { background:#ffffff; padding:12px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; }
+    .cam-grid { display:grid; grid-template-columns:1.25fr .95fr; gap:14px; }
+    @media (max-width:960px) { .cam-grid { grid-template-columns:1fr; } }
+    .cam-wrap { position:relative; background:#0f172a; border-radius:14px; overflow:hidden; min-height:290px; display:flex; align-items:center; justify-content:center; }
+    video, canvas.ov { width:100%; max-height:430px; object-fit:contain; display:block; }
+    canvas.ov { position:absolute; inset:0; pointer-events:none; }
+    .roster { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:7px; max-height:430px; overflow-y:auto; }
+    .st { border:2px solid var(--border); border-radius:10px; padding:7px 9px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; background:#fff; }
+    .st.ok { border-color:var(--ok); background:#f0fdf4; } .st.bad { border-color:var(--bad); background:#fef2f2; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .chip-ok { background:var(--ok); color:#fff; padding:3px 9px; border-radius:999px; font-size:.8rem; font-weight:700; }
+    .chip-bad { background:var(--bad); color:#fff; padding:3px 9px; border-radius:999px; font-size:.8rem; font-weight:700; }
+    .status-note { margin-bottom:12px; padding:9px 12px; border-radius:10px; background:#eff6ff; color:#1e3a8a; font-weight:700; display:none; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.58); display:none; align-items:center; justify-content:center; padding:16px; z-index:60; }
+    .modal-backdrop.open { display:flex; }
+    .modal { background:#fff; border-radius:18px; width:100%; max-width:760px; max-height:90vh; overflow-y:auto; padding:20px; }
+    .cards-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+    .paper-card { border:2px solid #0f172a; border-radius:12px; padding:12px; background:#fff; }
+    table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    th, td { border:1px solid var(--border); padding:7px 9px; }
+    .qr-card { text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px; }
+    .qr-link-box { width:100%; font-size:.85rem; word-break:break-all; background:#f8fafc; border:1px solid var(--border); padding:8px 10px; border-radius:10px; }
+
+    /* Giao diện máy quét toàn màn hình dành riêng cho điện thoại giáo viên */
+    #scannerFullscreen {
+      position:fixed; inset:0; z-index:100; background:#090d16; color:#fff;
+      display:none; flex-direction:column; justify-content:space-between;
+    }
+    .fs-top {
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+      padding:12px 14px; background:rgba(15,23,42,.92); border-bottom:1px solid rgba(255,255,255,.12);
+    }
+    .fs-title { font-weight:900; font-size:1rem; }
+    .fs-sub { font-size:.82rem; color:#94a3b8; }
+    .fs-cam {
+      position:relative; flex:1; display:flex; align-items:center; justify-content:center;
+      overflow:hidden; background:#000;
+    }
+    .fs-cam video { width:100%; height:100%; max-height:none; object-fit:cover; }
+    .fs-cam canvas.ov { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    .fs-status {
+      position:absolute; top:12px; left:12px; right:12px; z-index:5;
+      background:rgba(15,23,42,.82); border:1px solid rgba(148,163,184,.35);
+      border-radius:10px; padding:8px 12px; font-size:.86rem; font-weight:700; text-align:center;
+    }
+    .fs-fallback {
+      position:absolute; inset:0; z-index:10; display:none; flex-direction:column;
+      align-items:center; justify-content:center; gap:12px; padding:20px; text-align:center;
+      background:rgba(9,13,22,.88);
+    }
+    .fs-fallback.show { display:flex; }
+    .fs-cta {
+      padding:18px 22px; font-size:1.05rem; font-weight:900; border-radius:16px;
+      background:#16a34a; color:#fff; box-shadow:0 12px 30px rgba(22,163,74,.45);
+      max-width:340px; width:100%;
+    }
+    .fs-hint {
+      max-width:360px; font-size:.86rem; line-height:1.45; color:#e2e8f0;
+      background:rgba(15,23,42,.9); border:1px solid rgba(148,163,184,.35);
+      padding:10px 12px; border-radius:12px;
+    }
+    .fs-bottom {
+      padding:12px 14px; background:rgba(15,23,42,.95); border-top:1px solid rgba(255,255,255,.12);
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .fs-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .fs-actions button { flex:1; min-width:110px; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">SINHHOCTHAYDONG</div>
+      <button class="nav-btn active" data-view="viewClasses">🏫 Lớp học</button>
+      <button class="nav-btn" data-view="viewDecks">📋 Bộ câu hỏi</button>
+      <button class="nav-btn" data-view="viewHistory">📊 Lịch sử quét</button>
+      <button class="nav-btn" data-view="viewCards">🖨 In bộ thẻ</button>
+    </aside>
+
+    <main class="main">
+      <div class="status-note" id="note"></div>
+
+      <section class="view active" id="viewClasses">
+        <div class="top-bar">
+          <h1>Danh sách lớp học</h1>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="newClassName" placeholder="Tên lớp (VD: 7A8)" style="width:150px;" />
+            <input id="newClassSize" type="number" value="35" min="1" max="100" style="width:76px;" />
+            <button class="p" id="btnCreateClass">+ TẠO LỚP</button>
+          </div>
+        </div>
+        <div class="class-grid" id="classGrid"></div>
+      </section>
+
+      <section class="view" id="viewDecks">
+        <div class="top-bar"><h1>Kho bộ câu hỏi</h1></div>
+        <div class="box">
+          <input id="deckTitle" placeholder="Tên bộ đề" style="width:100%;margin-bottom:8px;" />
+          <textarea id="deckInput" rows="4" style="width:100%;margin-bottom:8px;" placeholder="Câu 1: ... | A. ... | B. ... | C. ... | D. ... | *A"></textarea>
+          <button class="g" id="btnSaveDeck">Lưu bộ đề</button>
+        </div>
+        <div id="decksList"></div>
+      </section>
+
+      <section class="view" id="viewHistory">
+        <div class="top-bar"><h1>Lịch sử quét</h1><select id="histClassSelect"></select></div>
+        <div class="box"><table id="histTable"></table></div>
+      </section>
+
+      <section class="view" id="viewCards">
+        <div class="top-bar"><h1>In bộ thẻ</h1><select id="cardClassSelect"></select></div>
+        <div class="cards-grid" id="cardsGrid"></div>
+      </section>
+
+      <section class="scan-stage" id="scanStage">
+        <div class="scan-top">
+          <div>
+            <div id="stageTitle" style="font-weight:900;">Đang quét</div>
+            <div id="stageMeta" style="font-size:.9rem;">Câu 1/1</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="o" id="btnPrevStage">← Trước</button>
+            <button class="g" id="btnNextStage">Tiếp →</button>
+            <button class="r" id="btnExitStage">Thoát</button>
+          </div>
+        </div>
+
+        <div class="pair-box">
+          <div class="qr-clean-wrap">
+            <div id="stageQrcode"></div>
+          </div>
+          <div><strong>Mã phiên:</strong> <span id="sessionCode">---</span></div>
+          <input id="pairInput" placeholder="Nhập mã số hoặc dán link..." style="flex:1;min-width:180px;" />
+          <button class="p" id="btnPairApply">Ghép mã/link</button>
+          <button class="o" id="btnPairCopy">Copy link</button>
+          <button class="g" id="btnPairSnap">📷 Quét ảnh/QR</button>
+        </div>
+
+        <div class="cam-grid">
+          <div class="box">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <button class="g" id="btnCamOn">▶ Bật camera</button>
+              <button class="o" id="btnCamOff" disabled>⏹ Tắt</button>
+              <button class="o" id="btnLockStage">🔓 Mở lượt</button>
+              <button class="r" id="btnClearStage">↺ Xóa lượt</button>
+              <label><input type="file" id="snapFile" accept="image/*" capture="environment" style="display:none;" /><button class="o" onclick="document.getElementById('snapFile').click()">🖼 Quét ảnh</button></label>
+            </div>
+            <div class="cam-wrap">
+              <video id="video" autoplay playsinline webkit-playsinline muted></video>
+              <canvas id="ov" class="ov"></canvas>
+            </div>
+            <div style="margin-top:8px;font-weight:800;color:var(--ok);">Đã nhận: <span id="scannedCount">0</span></div>
+            <div class="chips" id="scannedChips"></div>
+          </div>
+          <div class="box">
+            <div class="roster" id="stageRoster"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- SCANNER UI TOÀN MÀN HÌNH CHO ĐIỆN THOẠI GIÁO VIÊN -->
+  <div id="scannerFullscreen">
+    <div class="fs-top">
+      <div>
+        <div class="fs-title" id="fsTitle">Máy quét thẻ</div>
+        <div class="fs-sub">Phiên: <strong id="fsSession">---</strong> · Đã nhận: <strong id="fsCount">0</strong></div>
+      </div>
+      <button class="o" id="btnFsExit">Đầy đủ</button>
+    </div>
+    <div class="fs-cam">
+      <video id="fsVideo" autoplay playsinline webkit-playsinline muted></video>
+      <canvas id="fsOv" class="ov"></canvas>
+      <div class="fs-status" id="fsStatus">Đang khởi động camera sau...</div>
+      <div class="fs-fallback" id="fsFallback">
+        <button type="button" class="fs-cta" id="btnFsTouchCam">CHẠM ĐỂ MỞ CAMERA QUÉT THẺ</button>
+        <div class="fs-hint">
+          Nếu Zalo khóa quyền camera: bấm dấu <strong>3 chấm (⋮ / ...)</strong> góc trên bên phải Zalo → chọn <strong>Mở bằng trình duyệt Chrome/Safari</strong>.
+        </div>
+      </div>
+    </div>
+    <div class="fs-bottom">
+      <div class="fs-actions">
+        <button class="g" id="btnFsCamOn">▶ Bật Camera</button>
+        <button class="o" id="btnFsSnap">🖼 Quét ảnh</button>
+        <button class="r" id="btnFsClear">↺ Xóa lượt</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="setupModal">
+    <div class="modal">
+      <h2 id="modalTitle" style="margin-bottom:10px;">Thiết lập quét</h2>
+      <div id="modalDecks" style="display:grid;gap:8px;margin-bottom:12px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="o" id="btnCancelModal">Hủy</button>
+        <button class="p" id="btnStartStage">Bắt đầu quét</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LINK & MÃ QR RIÊNG CHO TỪNG LỚP -->
+  <div class="modal-backdrop" id="classQrModal">
+    <div class="modal" style="max-width:460px;">
+      <div style="display:flex;justify-content:space-between;
