@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SINHHOCTHAYDONG — Thẻ Ma Trận 6x6 & Realtime Sync (MCQ / TF)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <style>
+    :root { --p:#6d28d9; --p-dark:#4c1d95; --blue:#0284c7; --ok:#16a34a; --bad:#dc2626; --bg:#f1f5f9; --text:#0f172a; --muted:#64748b; --border:#cbd5e1; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+    body { background:var(--bg); color:var(--text); min-height:100vh; }
+    .layout { display:grid; grid-template-columns:245px 1fr; min-height:100vh; }
+    @media (max-width:900px) { .layout { grid-template-columns:1fr; } }
+    body.scanner-mode .layout { display:none !important; }
+    body.scanner-mode #scannerFullscreen { display:flex !important; }
+    .sidebar { background:#fff; border-right:1px solid var(--border); padding:18px 14px; display:flex; flex-direction:column; gap:8px; }
+    .brand { font-weight:900; color:var(--p-dark); font-size:1.08rem; margin-bottom:6px; padding:0 6px; }
+    .nav-btn { width:100%; text-align:left; background:transparent; color:var(--text); border:none; border-radius:10px; padding:11px 12px; font-weight:700; cursor:pointer; font-size:.95rem; }
+    .nav-btn.active { background:var(--p); color:#fff; }
+    .main { padding:20px 24px; max-width:1260px; width:100%; }
+    .top-bar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px; }
+    h1 { font-size:1.35rem; color:var(--p-dark); }
+    button, select, input, textarea { border-radius:10px; font-family:inherit; }
+    button { border:none; padding:9px 14px; font-weight:700; cursor:pointer; background:var(--blue); color:#fff; font-size:.9rem; }
+    button.p { background:var(--p); } button.g { background:var(--ok); } button.r { background:var(--bad); }
+    button.o { background:#fff; color:var(--text); border:1.5px solid var(--border); }
+    button.sm { padding:5px 10px; font-size:.82rem; }
+    input, select, textarea { border:1px solid #94a3b8; padding:8px 10px; background:#fff; color:var(--text); }
+    .view, .proj-stage { display:none; }
+    .view.active, .proj-stage.open { display:block; }
+    .class-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:16px; }
+    .class-card { background:#fff; border:2px solid var(--border); border-radius:16px; overflow:hidden; }
+    .class-hero { height:122px; background:linear-gradient(135deg,#7dd3fc,#bae6fd); position:relative; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px; }
+    .class-tag { position:absolute; left:10px; bottom:10px; background:rgba(15,23,42,.75); color:#fff; padding:3px 9px; border-radius:7px; font-weight:800; font-size:.85rem; }
+    .count-pill { background:#fff; color:var(--blue); padding:4px 12px; border-radius:999px; font-weight:800; font-size:.88rem; }
+    .class-body { padding:14px; }
+    .btn-scan-big { width:100%; padding:11px; font-size:1rem; margin-bottom:10px; }
+    .class-actions { display:flex; justify-content:space-between; gap:6px; font-size:.85rem; font-weight:700; flex-wrap:wrap; }
+    .class-actions span { cursor:pointer; }
+    .box { background:#fff; border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; }
+    .proj-top { background:#312e81; color:#fff; border-radius:14px; padding:14px 16px; margin-bottom:14px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; }
+    .pair-box { background:#f8fafc; border:1.5px solid var(--border); border-radius:12px; padding:10px 14px; display:flex; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap; }
+    .qr-clean-wrap { background:#ffffff; padding:12px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; }
+    .board-mcq { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:12px; }
+    .board-tf { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:12px; }
+    .board-tile { border-radius:14px; padding:16px; text-align:center; font-weight:900; border:2px solid var(--border); background:#fff; }
+    .board-tile.key { border-color:var(--ok); background:#f0fdf4; color:#14532d; }
+    .board-sub { font-size:.82rem; font-weight:700; color:var(--muted); margin-top:4px; }
+    .roster { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:8px; }
+    .st { border:2px solid var(--border); border-radius:10px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; background:#fff; gap:6px; }
+    .st.ok { border-color:var(--ok); background:#f0fdf4; }
+    .st.bad { border-color:var(--bad); background:#fef2f2; }
+    .st-meta { font-size:.78rem; color:var(--muted); font-weight:700; }
+    .status-note { margin-bottom:12px; padding:9px 12px; border-radius:10px; background:#eff6ff; color:#1e3a8a; font-weight:700; display:none; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.58); display:none; align-items:center; justify-content:center; padding:16px; z-index:60; }
+    .modal-backdrop.open { display:flex; }
+    .modal { background:#fff; border-radius:18px; width:100%; max-width:760px; max-height:90vh; overflow-y:auto; padding:20px; }
+    table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    th, td { border:1px solid var(--border); padding:7px 9px; }
+    .qr-card { text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px; }
+    .qr-link-box { width:100%; font-size:.85rem; word-break:break-all; background:#f8fafc; border:1px solid var(--border); padding:8px 10px; border-radius:10px; }
+
+    /* Question Editor */
+    .q-editor-row { border:1.5px solid var(--border); border-radius:12px; padding:12px; margin-top:10px; background:#f8fafc; }
+    .q-editor-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+    .badge-type { font-size:.76rem; font-weight:800; padding:3px 9px; border-radius:999px; background:#ede9fe; color:var(--p-dark); }
+    .badge-type.tf { background:#dcfce7; color:#14532d; }
+    .key-picker { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; align-items:center; }
+    .key-btn { padding:5px 11px; border-radius:8px; border:1.5px solid var(--border); background:#fff; color:var(--text); font-weight:800; }
+    .key-btn.active { background:var(--ok); color:#fff; border-color:var(--ok); }
+
+    /* Print / 6x6 Matrix Card controls */
+    .print-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+    .qty-box { display:inline-flex; align-items:center; gap:6px; background:#f8fafc; border:1.5px solid var(--border); padding:4px 8px; border-radius:10px; }
+    .qty-box input { width:72px; text-align:center; font-weight:800; }
+    .print-sheets { display:flex; flex-direction:column; gap:20px; }
+    .print-sheet { background:#fff; border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:12px; break-inside:avoid; page-break-inside:avoid; }
+    .cut-line { border-top:1.5px dashed #64748b; position:relative; height:1px; margin:2px 0; }
+    .cut-line::after { content:"✂ CẮT ĐÔI TỜ A4"; position:absolute; top:-9px; left:50%; transform:translateX(-50%); background:#fff; padding:0 8px; font-size:.72rem; font-weight:800; color:#475569; }
+    .matrix-card { position:relative; border:2px solid #0f172a; border-radius:10px; background:#fff; min-height:360px; padding:26px; display:flex; align-items:center; justify-content:center; break-inside:avoid; page-break-inside:avoid; }
+    .edge-label { position:absolute; font-weight:900; font-size:1.05rem; color:#0f172a; user-select:none; }
+    .edge-top { top:6px; left:50%; transform:translateX(-50%); }
+    .edge-right { right:4px; top:50%; transform:translateY(-50%) rotate(90deg); }
+    .edge-bottom { bottom:6px; left:50%; transform:translateX(-50%) rotate(180deg); }
+    .edge-left { left:4px; top:50%; transform:translateY(-50%) rotate(-90deg); }
+    .matrix-quiet-zone { padding:14mm; background:#fff; display:inline-flex; align-items:center; justify-content:center; }
+    .matrix-canvas { width:100mm; height:100mm; max-width:260px; max-height:260px; image-rendering:pixelated; display:block; }
+    .card-footer-info { position:absolute; right:10px; bottom:6px; text-align:right; font-size:.78rem; font-weight:800; color:#0f172a; background:rgba(255,255,255,.92); padding:2px 6px; border-radius:6px; }
+
+    /* Scanner Fullscreen */
+    #scannerFullscreen { position:fixed; inset:0; z-index:100; background:#090d16; color:#fff; display:none; flex-direction:column; justify-content:space-between; }
+    .fs-top { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 14px; background:rgba(15,23,42,.92); border-bottom:1px solid rgba(255,255,255,.12); }
+    .fs-title { font-weight:900; font-size:1rem; }
+    .fs-sub { font-size:.82rem; color:#94a3b8; }
+    .fs-cam { position:relative; flex:1; display:flex; align-items:center; justify-content:center; overflow:hidden; background:#000; }
+    .fs-cam video { width:100%; height:100%; max-height:none; object-fit:cover; }
+    .fs-cam canvas.ov { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    .fs-status { position:absolute; top:12px; left:12px; right:12px; z-index:5; background:rgba(15,23,42,.86); border:1px solid rgba(148,163,184,.35); border-radius:10px; padding:8px 12px; font-size:.88rem; font-weight:700; text-align:center; }
+    .fs-fallback { position:absolute; inset:0; z-index:10; display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:20px; text-align:center; background:rgba(9,13,22,.88); }
+    .fs-fallback.show { display:flex; }
+    .fs-cta { padding:18px 22px; font-size:1.05rem; font-weight:900; border-radius:16px; background:#16a34a; color:#fff; max-width:340px; width:100%; }
+    .fs-hint { max-width:360px; font-size:.86rem; line-height:1.45; color:#e2e8f0; background:rgba(15,23,42,.9); border:1px solid rgba(148,163,184,.35); padding:10px 12px; border-radius:12px; }
+    .fs-bottom { padding:12px 14px; background:rgba(15,23,42,.95); border-top:1px solid rgba(255,255,255,.12); display:flex; flex-direction:column; gap:10px; }
+    .fs-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .fs-actions button { flex:1; min-width:110px; }
+
+    @page { size:A4 portrait; margin:0; }
+    @media print {
+      body { background:#fff; }
+      .sidebar, .top-bar, .status-note, .modal-backdrop, #scannerFullscreen, #projStage, #viewClasses, #viewDecks, #viewHistory { display:none !important; }
+      .layout { display:block; }
+      .main { padding:0; max-width:none; }
+      #viewCards { display:block !important; }
+      .print-sheets { gap:0; }
+      .print-sheet { width:210mm; height:297mm; border:none; border-radius:0; padding:0; gap:0; page-break-after:always; break-after:page; }
+      .print-sheet:last-child { page-break-after:auto; break-after:auto; }
+      .matrix-card { width:210mm; height:148mm; min-height:148mm; border:none; border-radius:0; padding:6mm 10mm; }
+      .matrix-quiet-zone { padding:15mm; }
+      .matrix-canvas { width:92mm; height:92mm; max-width:none; max-height:none; }
+      .cut-line { height:1mm; margin:0; border-top:1px dashed #94a3b8; }
+      .cut-line::after { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">SINHHOCTHAYDONG</div>
+      <button type="button" class="nav-btn active" data-view="viewClasses">🏫 Lớp học</button>
+      <button type="button" class="nav-btn" data-view="viewDecks">📋 Bộ câu hỏi</button>
+      <button type="button" class="nav-btn" data-view="viewHistory">📊 Lịch sử quét</button>
+      <button type="button" class="nav-btn" id="navCardsBtn" data-view="viewCards">🖨 In bộ thẻ</button>
+    </aside>
+
+    <main class="main">
+      <div class="status-note" id="note"></div>
+
+      <!-- 1. LỚP HỌC -->
+      <section class="view active" id="viewClasses">
+        <div class="top-bar">
+          <h1>Danh sách lớp học</h1>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <input id="newClassName" placeholder="Tên lớp (VD: 7A8)" style="width:140px;" />
+            <input id="newClassSize" type="number" value="35" min="1" max="100" style="width:72px;" />
+            <button type="button" class="p" id="btnCreateClass">+ TẠO LỚP</button>
+            <button type="button" class="g" id="btnOpenImportStudents">📥 Cập nhật danh sách học sinh</button>
+          </div>
+        </div>
+        <div class="class-grid" id="classGrid"></div>
+      </section>
+
+      <!-- 2. KHO BỘ CÂU HỎI -->
+      <section class="view" id="viewDecks">
+        <div class="top-bar">
+          <h1>Kho bộ câu hỏi</h1>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <select id="answerRuleSelect">
+              <option value="underline">Quy tắc Word: Gạch chân (&lt;u&gt;)</option>
+              <option value="red">Quy tắc Word: Chữ đỏ</option>
+              <option value="highlight">Quy tắc Word: Tô nền / highlight</option>
+            </select>
+            <button type="button" class="p" id="btnImportDeckFile">📄 Nhập câu hỏi từ file</button>
+            <input type="file" id="deckFileInput" accept=".docx,.pdf,.jpg,.jpeg,.png" style="display:none;" />
+          </div>
+        </div>
+        <div class="box">
+          <div id="deckImportStatus" style="font-size:.88rem;color:var(--p-dark);font-weight:700;margin-bottom:8px;"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <input id="deckTitle" placeholder="Tên bộ đề" style="flex:1;min-width:200px;" />
+            <button type="button" class="o" id="btnAddDraftQ">+ Thêm câu thủ công</button>
+            <button type="button" class="g" id="btnSaveDeck">Lưu bộ đề</button>
+          </div>
+          <div id="draftQuestionsList"></div>
+        </div>
+        <div id="decksList"></div>
+      </section>
+
+      <!-- 3. LỊCH SỬ QUÉT -->
+      <section class="view" id="viewHistory">
+        <div class="top-bar"><h1>Lịch sử quét</h1><select id="histClassSelect"></select></div>
+        <div class="box"><table id="histTable"></table></div>
+      </section>
+
+      <!-- 4. IN BỘ THẺ MA TRẬN 6x6 (2 THẺ / A4) -->
+      <section class="view" id="viewCards">
+        <div class="top-bar">
+          <h1>In bộ thẻ 6x6 (2 thẻ / A4)</h1>
+          <div class="print-toolbar">
+            <select id="cardClassSelect"></select>
+            <div class="qty-box">
+              <span style="font-size:.85rem;font-weight:700;">Số thẻ:</span>
+              <button type="button" class="o" id="btnCardDec" style="padding:4px 10px;">-</button>
+              <input id="cardCountInput" type="number" min="1" max="100" value="40" />
+              <button type="button" class="o" id="btnCardInc" style="padding:4px 10px;">+</button>
+            </div>
+            <button type="button" class="p" id="btnGenerateAndPrint">🖨 Tạo &amp; In thẻ</button>
+          </div>
+        </div>
+        <div class="print-sheets" id="cardsGrid"></div>
+      </section>
+
+      <!-- MÀN HÌNH TRÌNH CHIẾU TRÊN MÁY TÍNH -->
+      <section class="proj-stage" id="projStage">
+        <div class="proj-top">
+          <div>
+            <div id="projTitle" style="font-weight:900;font-size:1.1rem;">Trình chiếu lớp</div>
+            <div id="projMeta" style="font-size:.9rem;opacity:.92;">Câu 1/1 · MCQ</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <select id="projDeckSelect" style="min-width:150px;"></select>
+            <button type="button" class="o" id="btnPrevQ">← Câu trước</button>
+            <button type="button" class="g" id="btnNextQ">Câu tiếp →</button>
+            <button type="button" class="r" id="btnResetSession">↺ Làm lại / Chơi lại từ đầu</button>
+            <button type="button" class="o" id="btnExitProj">Thoát</button>
+          </div>
+        </div>
+
+        <div class="pair-box">
+          <div class="qr-clean-wrap"><div id="projQrcode"></div></div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <div><strong>Mã phòng (sessionId):</strong> <span id="projSession">---</span></div>
+            <div><strong>Câu hỏi:</strong> <span id="projQuestionText">---</span></div>
+            <div><strong>Đã trả lời:</strong> <span id="projAnsweredCount">0</span> / <span id="projTotalCount">0</span></div>
+            <div id="projSyncStatus" style="font-size:.85rem;color:var(--ok);font-weight:700;">Realtime: Đang kết nối...</div>
+          </div>
+        </div>
+
+        <div class="box">
+          <div id="projAnswerBoard"></div>
+        </div>
+
+        <div class="box">
+          <div class="roster" id="projRoster"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- SCANNER UI TOÀN MÀN HÌNH CHO ĐIỆN THOẠI -->
+  <div id="scannerFullscreen">
+    <div class="fs-top">
+      <div>
+        <div class="fs-title" id="fsTitle">Máy quét thẻ 6x6</div>
+        <div class="fs-sub">
+          Phiên: <strong id="fsSession">---</strong> ·
+          Câu: <strong id="fsQuestion">1</strong> ·
+          Chế độ: <strong id="fsModeLabel">MCQ</strong> ·
+          Đã nhận: <strong id="fsCount">0</strong>
+        </div>
+      </div>
+      <button type="button" class="o" id="btnFsExit">Đầy đủ</button>
+    </div>
+    <div class="fs-cam">
+      <video id="fsVideo" autoplay playsinline webkit-playsinline muted></video>
+      <canvas id="fsOv" class="ov"></canvas>
+      <div class="fs-status" id="fsStatus">Đang khởi động camera sau...</div>
+      <div class="fs-fallback" id="fsFallback">
+        <button type="button" class="fs-cta" id="btnFsTouchCam">CHẠM ĐỂ MỞ CAMERA QUÉT THẺ</button>
+        <div class="fs-hint">
+          Nếu Zalo khóa quyền camera: bấm dấu <strong>3 chấm (⋮ / ...)</strong> góc trên bên phải Zalo → chọn <strong>Mở bằng trình duyệt Chrome/Safari</strong>.
+        </div>
+      </div>
+    </div>
+    <div class="fs-bottom">
+      <div class="fs-actions">
+        <button type="button" class="g" id="btnFsCamOn">▶ Bật Camera</button>
+        <button type="button" class="o" id="btnFsSnap">🖼 Quét ảnh</button>
+        <button type="button" class="r" id="btnFsClear">↺ Xóa lượt</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="snapFile" accept="image/*" capture="environment" style="display:none;" />
+
+  <!-- MODAL NHẬP DS HỌC SINH -->
+  <div class="modal-backdrop" id="importStudentsModal">
+    <div class="modal" style="max-width:540px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="color:var(--p-dark);">Cập nhật danh sách học sinh</h2>
+        <button type="button" class="o" id="btnCloseImportStudents">✕</button>
+      </div>
+      <p style="font-size:.88rem;color:var(--muted);margin-bottom:10px;">
+        Hỗ trợ <strong>Excel (.xlsx, .xls — tự đọc mọi Sheet &amp; tạo lớp)</strong>, <strong>Word (.docx)</strong>, <strong>PDF (.pdf)</strong>, và <strong>Ảnh (.jpg, .png)</strong>.
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <select id="importTargetClass" style="flex:1;min-width:180px;">
+          <option value="__AUTO__">Tự động theo tên Sheet / Tạo lớp mới</option>
+        </select>
+        <input type="file" id="studentFileInput" accept=".xlsx,.xls,.docx,.pdf,.jpg,.jpeg,.png" style="flex:1;" />
+      </div>
+      <div id="studentImportStatus" style="font-size:.88rem;font-weight:700;color:var(--ok);margin-bottom:10px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="o" id="btnCloseImportStudents2">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL QR LỚP -->
+  <div class="modal-backdrop" id="classQrModal">
+    <div class="modal" style="max-width:460px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 id="classQrTitle" style="color:var(--p-dark);">Mã QR lớp</h2>
+        <button type="button" class="o" id="btnCloseClassQr">✕</button>
+      </div>
+      <div class="qr-card">
+        <div class="qr-clean-wrap"><div id="qrcode"></div></div>
+        <div style="font-size:.88rem;color:var(--muted);">Quét bằng camera Zalo trên điện thoại để vào phòng lớp và tự mở camera sau.</div>
+        <div class="qr-link-box" id="classQrLink"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+          <button type="button" class="p" id="btnCopyClassQrLink">Copy link lớp</button>
+          <button type="button" class="g" id="btnOpenProjNow">Mở màn chiếu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="work" style="display:none;"></canvas>
+
+  <script>
+    const KEY = "SUNH_PAPER_MODE_V7_MCQ_TF";
+    const FIREBASE_DB_URL = "https://quet-the-lop-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const $ = (id) => document.getElementById(id);
+    if (window.pdfjsLib?.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    const makeStudents = (n) => Array.from({ length: n }, (_, i) => ({
+      id: i + 1, code: String(i + 1).padStart(2, "0"), name: `Học sinh ${String(i + 1).padStart(2, "0")}`
+    }));
+
+    let db = {
+      classes: [
+        { id: "7A7", name: "7A7", students: makeStudents(35), scores: {}, history: [], answersByQuestion: {} },
+        { id: "7A6", name: "7A6", students: makeStudents(36), scores: {}, history: [], answersByQuestion: {} }
+      ],
+      decks: [
+        {
+          id: "d1",
+          title: "KHTN 7 - Mẫu (MCQ & TF)",
+          questions: [
+            { text: "Câu 1: Tế bào là đơn vị cơ bản của sự sống.", type: "MCQ", options: { A: "Đúng", B: "Sai", C: "Chưa rõ", D: "Tùy loại" }, key: "A" },
+            { text: "Câu 2: Mọi tế bào nhân thực đều có thành xenlulozơ.", type: "TF", options: { Đ: "Đúng", S: "Sai" }, key: "S" }
+          ]
+        }
+      ],
+      setupClassId: "7A7",
+      setupDeckId: "d1",
+      cardPrintCount: 40,
+      stage: null
+    };
+
+    let draftQuestions = [
+      { text: "Câu 1: ", type: "MCQ", options: { A: "", B: "", C: "", D: "" }, key: "A" }
+    ];
+
+    let stream = null, raf = null, lastScan = 0, isScannerMode = false, camWatchdog = null;
+    let projPollTimer = null, phoneSyncTimer = null;
+    const sentAnswersByQuestion = {};
+
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} };
+    const load = () => {
+      try {
+        const r = JSON.parse(localStorage.getItem(KEY) || "null");
+        if (r?.classes?.length) db = { ...db, ...r };
+      } catch {}
+    };
+    const getClass = (id) => db.classes.find(c => c.id === id || c.name === id) || db.classes[0];
+    const getDeck = (id) => db.decks.find(d => d.id === id) || db.decks[0];
+
+    const normalizeType = (t) => (String(t || "MCQ").toUpperCase() === "TF" ? "TF" : "MCQ");
+
+    // --- 6x6 ROTATION-ASYMMETRIC MATRIX MARKER ---
+    function rotateGridCW(grid) {
+      const n = grid.length;
+      return Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => grid[n - 1 - c][r]));
+    }
+    const gridToKey = (grid) => grid.map(row => row.join("")).join("");
+    function seededRand(seed) {
+      let x = (seed * 2654435761) >>> 0;
+      return () => { x ^= x << 13; x >>>= 0; x ^= x >> 17; x >>>= 0; x ^= x << 5; x >>>= 0; return x; };
+    }
+    const MARKER_CACHE = new Map();
+    const ROTATION_LOOKUP = new Map();
+    function buildUniqueMarkers(maxId = 120) {
+      if (MARKER_CACHE.size >= maxId) return;
+      const usedOrbits = new Set();
+      let candidate = 1;
+      for (let studentId = 1; studentId <= maxId; studentId++) {
+        let grid = null;
+        while (!grid) {
+          const rand = seededRand(candidate++ * 7919 + studentId * 104729);
+          const g = Array.from({ length: 6 }, (_, r) =>
+            Array.from({ length: 6 }, (_, c) => {
+              if (r === 0 || c === 0 || r === 5) return 1;
+              if (c === 5) return (r === 0 || r === 5) ? 1 : 0;
+              return rand() % 2;
+            })
+          );
+          const r0 = g, r90 = rotateGridCW(r0), r180 = rotateGridCW(r90), r270 = rotateGridCW(r180);
+          const k0 = gridToKey(r0), k90 = gridToKey(r90), k180 = gridToKey(r180), k270 = gridToKey(r270);
+          if (new Set([k0, k90, k180, k270]).size < 4) continue;
+          const orbit = [k0, k90, k180, k270].sort()[0];
+          if (usedOrbits.has(orbit)) continue;
+          usedOrbits.add(orbit); grid = g;
+          MARKER_CACHE.set(studentId, grid);
+          ROTATION_LOOKUP.set(k0, { studentId, rotDeg: 0 });
+          ROTATION_LOOKUP.set(k90, { studentId, rotDeg: 90 });
+          ROTATION_LOOKUP.set(k180, { studentId, rotDeg: 180 });
+          ROTATION_LOOKUP.set(k270, { studentId, rotDeg: 270 });
+        }
+      }
+    }
+    function drawMarkerCanvas(canvas, studentId, pxSize = 360) {
+      buildUniqueMarkers(120);
+      const grid = MARKER_CACHE.get(Math.max(1, Number(studentId) || 1)) || MARKER_CACHE.get(1);
+      canvas.width = pxSize; canvas.height = pxSize;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, pxSize, pxSize);
+      const cell = pxSize / 6;
+      for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+        ctx.fillStyle = grid[r][c] ? "#0f172a" : "#ffffff";
+        ctx.fillRect(Math.round(c * cell), Math.round(r * cell), Math.ceil(cell), Math.ceil(cell));
+      }
+    }
+    const edgeFromRotation = (rotDeg) => (rotDeg === 0 ? "A" : rotDeg === 90 ? "D" : rotDeg === 180 ? "C" : "B");
+    function mapAnswerByQuestionType(edgeLetter, qType) {
+      const e = String(edgeLetter || "A").toUpperCase();
+      if (normalizeType(qType) === "TF") return (e === "A" || e === "C") ? "Đ" : "S";
+      return e;
+    }
+    function formatAnswerDisplay(answer, qType) {
+      const a = String(answer || "").toUpperCase();
+      if (!a) return "—";
+      if (normalizeType(qType) === "TF") {
+        if (a === "Đ" || a === "A" || a === "C") return "Đúng";
+        if (a === "S" || a === "B" || a === "D") return "Sai";
+      }
+      return a;
+    }
+
+    // --- FIREBASE REALTIME DATABASE REST API ---
+    const firebaseUrl = (path) => `${FIREBASE_DB_URL}/${String(path || "").replace(/^\/+/, "")}`;
+    async function fbPutCurrentQuestion(sessionId, qIdx) {
+      if (!sessionId) return;
+      await fetch(firebaseUrl(`sessions/${encodeURIComponent(sessionId)}/currentQuestion.json`), {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Number(qIdx))
+      });
+    }
+    async function fbPutQuestionType(sessionId, qType) {
+      if (!sessionId) return;
+      await fetch(firebaseUrl(`sessions/${encodeURIComponent(sessionId)}/questionType.json`), {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(normalizeType(qType))
+      });
+    }
+    async function fbGetSessionSyncState(sessionId) {
+      if (!sessionId) return null;
+      const res = await fetch(firebaseUrl(`sessions/${encodeURIComponent(sessionId)}.json`), { cache: "no-store" });
+      if (!res.ok) return null;
+      return await res.json();
+    }
+    async function fbGetQuestionAnswers(sessionId, qIdx) {
+      if (!sessionId) return null;
+      const res = await fetch(firebaseUrl(`sessions/${encodeURIComponent(sessionId)}/q_${Number(qIdx)}.json`), { cache: "no-store" });
+      if (!res.ok) return null;
+      return await res.json();
+    }
+    async function fbPutStudentAnswer(sessionId, qIdx, studentId, answer) {
+      if (!sessionId) return;
+      const res = await fetch(firebaseUrl(`sessions/${encodeURIComponent(sessionId)}/q_${Number(qIdx)}/${encodeURIComponent(studentId)}.json`), {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answer: String(answer).toUpperCase(), timestamp: Date.now() })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    }
+    async function fbDeleteSession(sessionId) {
+      if (!sessionId) return;
+      await fetch(firebaseUrl(`sessions/${encodeURIComponent(sessionId)}.json`), { method: "DELETE" });
+    }
+
+    function showNote(msg) { const n = $("note"); n.textContent = msg; n.style.display = "block"; }
+    function setScannerFallbackVisible(show, msg) {
+      const fb = $("fsFallback"); if (fb) fb.classList.toggle("show", Boolean(show));
+      if (msg && $("fsStatus")) $("fsStatus").textContent = msg;
+    }
+    function clearCamWatchdog() { if (camWatchdog) { clearTimeout(camWatchdog); camWatchdog = null; } }
+    function stopRealtimeLoops() {
+      if (projPollTimer) { clearInterval(projPollTimer); projPollTimer = null; }
+      if (phoneSyncTimer) { clearInterval(phoneSyncTimer); phoneSyncTimer = null; }
+    }
+
+    function switchView(viewId) {
+      stopRealtimeLoops();
+      $("projStage").classList.remove("open");
+      document.querySelectorAll(".nav-btn").forEach(x => x.classList.toggle("active", x.dataset.view === viewId));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === viewId));
+      if (viewId === "viewCards") renderCards();
+      if (viewId === "viewHistory") renderHistory();
+      if (viewId === "viewDecks") { renderDraftQuestions(); renderDecks(); }
+    }
+
+    // --- 1. GIAO DIỆN NHẬP & CHỈNH SỬA CÂU HỎI THỦ CÔNG THỐNG NHẤT ---
+    function renderDraftQuestions() {
+      $("draftQuestionsList").innerHTML = draftQuestions.map((q, idx) => {
+        const type = normalizeType(q.type);
+        const choices = type === "TF" ? ["Đ", "S"] : ["A", "B", "C", "D"];
+        const labels = type === "TF" ? { Đ: "Đúng (A/C)", S: "Sai (B/D)" } : { A: "A", B: "B", C: "C", D: "D" };
+        return `
+          <div class="q-editor-row">
+            <div class="q-editor-head">
+              <span class="badge-type ${type === "TF" ? "tf" : ""}">${type === "TF" ? "Đúng/Sai (TF)" : "4 lựa chọn (MCQ)"}</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="o sm" onclick="toggleDraftType(${idx})">Đổi ${type === "TF" ? "MCQ" : "TF"}</button>
+                <button type="button" class="r sm" onclick="removeDraftQ(${idx})">Xóa</button>
+              </div>
+            </div>
+            <input value="${(q.text || "").replace(/"/g, "&quot;")}" placeholder="Nội dung câu hỏi..." oninput="draftQuestions[${idx}].text=this.value" style="width:100%;margin-bottom:6px;" />
+            ${type === "MCQ" ? `
+              <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+                ${["A","B","C","D"].map(opt => `<input value="${((q.options||{})[opt]||"").replace(/"/g,"&quot;")}" placeholder="Đáp án ${opt}" oninput="draftQuestions[${idx}].options=draftQuestions[${idx}].options||{};draftQuestions[${idx}].options['${opt}']=this.value" />`).join("")}
+              </div>` : ""}
+            <div class="key-picker">
+              <span style="font-size:.82rem;font-weight:700;">Đáp án đúng:</span>
+              ${choices.map(c => `<button type="button" class="key-btn ${q.key === c ? "active" : ""}" onclick="setDraftKey(${idx},'${c}')">${labels[c]}</button>`).join("")}
+            </div>
+          </div>`;
+      }).join("");
+    }
+    window.toggleDraftType = (idx) => {
+      const q = draftQuestions[idx]; if (!q) return;
+      q.type = normalizeType(q.type) === "TF" ? "MCQ" : "TF";
+      q.key = q.type === "TF" ? "Đ" : "A";
+      renderDraftQuestions();
+    };
+    window.setDraftKey = (idx, key) => { if (draftQuestions[idx]) { draftQuestions[idx].key = key; renderDraftQuestions(); } };
+    window.removeDraftQ = (idx) => { if (draftQuestions.length > 1) { draftQuestions.splice(idx, 1); renderDraftQuestions(); } };
+
+    // --- 2. IMPORT FILE (.docx, .pdf, ảnh) VỚI 2 TRƯỜNG HỢP ĐÚNG/SAI ---
+    function parseQuestionsFromText(rawText) {
+      const lines = rawText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const result = [];
+      let cur = null;
+      let clusterItems = [];
+
+      const flushCluster = () => {
+        if (!cur) return;
+        if (clusterItems.length >= 2) {
+          clusterItems.forEach((it, i) => {
+            const subLabel = String.fromCharCode(97 + i); // a, b, c, d
+            result.push({
+              text: `${cur.text.replace(/[:.\s]+$/, "")} ${subLabel}) ${it.text}`,
+              type: "TF",
+              options: { Đ: "Đúng", S: "Sai" },
+              key: it.marked ? "Đ" : "S"
+            });
+          });
+        } else {
+          result.push(cur);
+        }
+        cur = null; clusterItems = [];
+      };
+
+      for (const line of lines) {
+        const qM = line.match(/^(?:câu|question|q)\s*(\d+)\s*[:.)-]?\s*(.*)/i);
+        if (qM) {
+          flushCluster();
+          cur = { text: line, type: "MCQ", options: {}, key: "A", _tfLines: [] };
+          continue;
+        }
+        if (!cur) continue;
+
+        const subM = line.match(/^([a-d])\)\s*(.+)/i);
+        if (subM) {
+          const marked = /\*/.test(line);
+          clusterItems.push({ letter: subM[1].toLowerCase(), text: subM[2].replace(/\*+$/, "").trim(), marked });
+          continue;
+        }
+
+        const optM = line.match(/^([A-D])[.)\s:-]+(.+)/i);
+        if (optM) {
+          const letter = optM[1].toUpperCase();
+          const val = optM[2].replace(/\*+$/, "").trim();
+          const marked = /\*/.test(line);
+          cur.options[letter] = val;
+          cur._tfLines.push({ letter, val, marked });
+          if (marked) cur.key = letter;
+          continue;
+        }
+
+        const keyM = line.match(/^\*?\s*(?:đáp án|key|ans)\s*[:=]?\s*([A-D]|Đ|S|ĐÚNG|SAI)/i);
+        if (keyM) {
+          const rawK = keyM[1].toUpperCase();
+          cur.key = rawK === "ĐÚNG" ? "Đ" : (rawK === "SAI" ? "S" : rawK);
+        }
+      }
+      flushCluster();
+
+      // Chuẩn hóa trường hợp 1: câu có 2 phương án Đúng / Sai
+      return result.map(q => {
+        const opts = Object.values(q.options || {});
+        const isTwoTF = q.type !== "TF" && opts.length === 2 && opts.some(v => /đúng/i.test(v)) && opts.some(v => /sai/i.test(v));
+        if (isTwoTF) {
+          const markedKey = q.key;
+          const mappedKey = (markedKey === "A" && /sai/i.test(q.options.A || "")) ? "S" : (markedKey === "B" && /đúng/i.test(q.options.B || "")) ? "Đ" : (markedKey === "B" ? "S" : "Đ");
+          return { text: q.text, type: "TF", options: { Đ: "Đúng", S: "Sai" }, key: mappedKey };
+        }
+        return { text: q.text, type: normalizeType(q.type), options: q.options || {}, key: q.key || "A" };
+      });
+    }
+
+    async function parseDocxWithFormatting(file, rule) {
+      const buf = await file.arrayBuffer();
+      const zip = await JSZip.loadAsync(buf);
+      const xmlText = await zip.file("word/document.xml")?.async("string");
+      const lines = [];
+
+      if (xmlText) {
+        const doc = new DOMParser().parseFromString(xmlText, "application/xml");
+        for (const p of Array.from(doc.getElementsByTagNameNS("*", "p"))) {
+          let pText = "", hasMark = false;
+          for (const r of Array.from(p.getElementsByTagNameNS("*", "r"))) {
+            const t = Array.from(r.getElementsByTagNameNS("*", "t")).map(el => el.textContent || "").join("");
+            if (!t) continue;
+            pText += t;
+            const rPr = r.getElementsByTagNameNS("*", "rPr")[0];
+            if (!rPr) continue;
+            const hasU = Boolean(rPr.getElementsByTagNameNS("*", "u")[0]);
+            const colorVal = (rPr.getElementsByTagNameNS("*", "color")[0]?.getAttribute("w:val") || "").toLowerCase();
+            const isRed = colorVal === "ff0000" || colorVal === "c00000" || colorVal === "red";
+            const hasHighlight = Boolean(rPr.getElementsByTagNameNS("*", "highlight")[0] || rPr.getElementsByTagNameNS("*", "shd")[0]);
+            if ((rule === "underline" && hasU) || (rule === "red" && isRed) || (rule === "highlight" && hasHighlight)) hasMark = true;
+          }
+          const clean = pText.trim();
+          if (clean) lines.push(hasMark ? `${clean} *` : clean);
+        }
+      }
+      if (lines.length) return parseQuestionsFromText(lines.join("\n"));
+      const mammothRes = await window.mammoth.extractRawText({ arrayBuffer: buf });
+      return parseQuestionsFromText(mammothRes.value || "");
+    }
+
+    async function extractPdfText(file) {
+      const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+      let out = "";
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        out += content.items.map(it => it.str).join(" ") + "\n";
+      }
+      return out;
+    }
+
+    async function extractImageOcrVi(file, onStatus) {
+      const res = await Tesseract.recognize(file, "vie", {
+        logger: (m) => { if (m.status === "recognizing text" && onStatus) onStatus(`OCR tiếng Việt: ${Math.round((m.progress || 0) * 100)}%`); }
+      });
+      return res?.data?.text || "";
+    }
+
+    function renderDecks() {
+      $("decksList").innerHTML = db.decks.map(d => {
+        const qs = (d.questions || []).map((q, idx) => {
+          const type = normalizeType(q.type);
+          return `<div class="q-preview"><strong>${q.text || `Câu ${idx + 1}`}</strong> · <span class="badge-type ${type === "TF" ? "tf" : ""}">${type}</span> · <span class="q-correct">Đáp án: ${formatAnswerDisplay(q.key, type)} (${q.key})</span></div>`;
+        }).join("");
+        return `<div class="box"><strong>${d.title}</strong> (${(d.questions || []).length} lượt quét)${qs}</div>`;
+      }).join("");
+    }
+
+    // --- 3. ĐỒNG BỘ MÀN HÌNH CHIẾU & CAMERA QUÉT THẺ (MCQ / TF) ---
+    function isAnswerCorrect(picked, key, qType) {
+      if (!picked || !key) return false;
+      const type = normalizeType(qType);
+      if (type === "TF") return formatAnswerDisplay(picked, "TF") === formatAnswerDisplay(key, "TF");
+      return String(picked).toUpperCase() === String(key).toUpperCase();
+    }
+
+    function computeClassScores(cls, deck) {
+      const scores = {}; cls.students.forEach(s => { scores[s.id] = 0; });
+      const byQ = cls.answersByQuestion || {};
+      Object.keys(byQ).forEach(qKey => {
+        const q = (deck.questions || [])[Number(qKey)];
+        const ansMap = byQ[qKey] || {};
+        Object.keys(ansMap).forEach(sid => {
+          if (q && isAnswerCorrect(ansMap[sid]?.answer, q.key, q.type)) scores[sid] = (scores[sid] || 0) + 1;
+        });
+      });
+      cls.scores = scores;
+    }
+
+    function renderAnswerBoard(q, qType) {
+      const key = String(q?.key || "").toUpperCase();
+      if (qType === "TF") {
+        const keyDisp = formatAnswerDisplay(key, "TF");
+        $("projAnswerBoard").innerHTML = `
+          <div class="board-tf">
+            <div class="board-tile ${keyDisp === "Đúng" ? "key" : ""}">ĐÚNG<div class="board-sub">Cạnh A hoặc C</div></div>
+            <div class="board-tile ${keyDisp === "Sai" ? "key" : ""}">SAI<div class="board-sub">Cạnh B hoặc D</div></div>
+          </div>`;
+      } else {
+        $("projAnswerBoard").innerHTML = `
+          <div class="board-mcq">
+            ${["A","B","C","D"].map(opt => `<div class="board-tile ${key === opt ? "key" : ""}">${opt}<div class="board-sub">${(q?.options||{})[opt] || ""}</div></div>`).join("")}
+          </div>`;
+      }
+    }
+
+    function renderProjection(remoteMap = null) {
+      const stg = db.stage; if (!stg) return;
+      const cls = getClass(stg.classId), deck = getDeck(stg.deckId);
+      const questions = deck.questions || [{ text: "Câu 1", type: "MCQ", key: "A" }];
+      const qIdx = Math.max(0, Math.min(stg.qIdx || 0, questions.length - 1));
+      stg.qIdx = qIdx;
+      const q = questions[qIdx] || { type: "MCQ", key: "A" };
+      const qType = normalizeType(q.type);
+      stg.questionType = qType;
+
+      cls.answersByQuestion = cls.answersByQuestion || {};
+      if (remoteMap && typeof remoteMap === "object") {
+        cls.answersByQuestion[qIdx] = remoteMap;
+        computeClassScores(cls, deck);
+        save();
+      }
+      const qAnswers = cls.answersByQuestion[qIdx] || {};
+
+      $("projDeckSelect").innerHTML = db.decks.map(d => `<option value="${d.id}" ${d.id === deck.id ? "selected" : ""}>${d.title}</option>`).join("");
+      $("projTitle").textContent = `Trình chiếu — Lớp ${cls.name}`;
+      $("projMeta").textContent = `Câu ${qIdx + 1}/${questions.length} · Chế độ: ${qType === "TF" ? "Đúng/Sai (TF)" : "4 lựa chọn (MCQ)"} · Đáp án: ${formatAnswerDisplay(q.key, qType)}`;
+      $("projQuestionText").textContent = q.text || `Câu ${qIdx + 1}`;
+      $("projSession").textContent = stg.code;
+      renderQrCode($("projQrcode"), getClassRoomUrl(cls.id, stg.code), 128);
+      renderAnswerBoard(q, qType);
+
+      let answeredCount = 0;
+      $("projRoster").innerHTML = cls.students.map(s => {
+        const rec = qAnswers[s.id] || qAnswers[String(s.id)];
+        const picked = rec?.answer || "";
+        if (picked) answeredCount++;
+        const ok = picked ? isAnswerCorrect(picked, q.key, qType) : null;
+        const stClass = ok === null ? "" : (ok ? "ok" : "bad");
+        const disp = formatAnswerDisplay(picked, qType);
+        const score = (cls.scores || {})[s.id] || 0;
+        return `<div class="st ${stClass}"><div><div><strong>#${s.code}</strong> · ${s.name}</div><div class="st-meta">Điểm: ${score}</div></div><strong>${disp}</strong></div>`;
+      }).join("");
+      $("projAnsweredCount").textContent = answeredCount;
+      $("projTotalCount").textContent = cls.students.length;
+    }
+
+    async function syncProjectionQuestionState() {
+      const stg = db.stage; if (!stg) return;
+      const deck = getDeck(stg.deckId);
+      const q = (deck.questions || [])[stg.qIdx] || { type: "MCQ" };
+      const qType = normalizeType(q.type);
+      stg.questionType = qType;
+      save(); renderProjection();
+      try {
+        await Promise.all([
+          fbPutCurrentQuestion(stg.code, stg.qIdx),
+          fbPutQuestionType(stg.code, qType)
+        ]);
+        $("projSyncStatus").textContent = `Realtime: Đã đồng bộ câu ${stg.qIdx + 1} (${qType})`;
+      } catch {}
+    }
+
+    async function setProjectionQuestion(newIdx) {
+      const stg = db.stage; if (!stg) return;
+      const deck = getDeck(stg.deckId);
+      stg.qIdx = Math.max(0, Math.min(newIdx, Math.max(0, (deck.questions || []).length - 1)));
+      await syncProjectionQuestionState();
+    }
+
+    function startProjectionSync() {
+      stopRealtimeLoops();
+      if (!db.stage) return;
+      syncProjectionQuestionState();
+      projPollTimer = setInterval(async () => {
+        if (!db.stage || isScannerMode) return;
+        try {
+          const data = await fbGetQuestionAnswers(db.stage.code, db.stage.qIdx);
+          renderProjection(data && typeof data === "object" ? data : {});
+          $("projSyncStatus").textContent = `Realtime: Đang nhận q_${db.stage.qIdx} (500ms)`;
+        } catch {}
+      }, 500);
+    }
+
+    window.openProjection = (classId, customSession) => {
+      stopCamera(); isScannerMode = false; document.body.classList.remove("scanner-mode");
+      const cls = getClass(classId), deck = getDeck(db.setupDeckId || "d1");
+      const qType = normalizeType((deck.questions || [])[0]?.type);
+      db.setupClassId = cls.id;
+      db.stage = { classId: cls.id, deckId: deck.id, qIdx: 0, questionType: qType, code: customSession || getSessionCodeForClass(cls.id) };
+      save();
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      $("projStage").classList.add("open");
+      startProjectionSync();
+    };
+
+    // --- ĐIỆN THOẠI (?scan=1) ---
+    function renderScannerMeta() {
+      const stg = db.stage; if (!stg) return;
+      const cls = getClass(stg.classId), qIdx = stg.qIdx || 0, qType = normalizeType(stg.questionType);
+      $("fsSession").textContent = stg.code;
+      $("fsQuestion").textContent = String(qIdx + 1);
+      $("fsModeLabel").textContent = qType === "TF" ? "Đúng/Sai (A,C=Đ; B,D=S)" : "MCQ (A,B,C,D)";
+      $("fsTitle").textContent = `Máy quét thẻ 6x6 — Lớp ${cls.name}`;
+      $("fsCount").textContent = String(Object.keys(sentAnswersByQuestion[qIdx] || {}).length);
+    }
+
+    async function syncPhoneStateFromFirebase() {
+      const stg = db.stage; if (!stg?.code) return;
+      try {
+        const state = await fbGetSessionSyncState(stg.code);
+        if (!state) return;
+        let changed = false;
+        if (typeof state.currentQuestion === "number" && state.currentQuestion >= 0 && state.currentQuestion !== stg.qIdx) {
+          stg.qIdx = state.currentQuestion; changed = true;
+        }
+        if (state.questionType) {
+          const nextType = normalizeType(state.questionType);
+          if (nextType !== stg.questionType) { stg.questionType = nextType; changed = true; }
+        }
+        if (changed) {
+          save(); renderScannerMeta();
+          $("fsStatus").textContent = `Tự động đồng bộ: Câu ${stg.qIdx + 1} (${stg.questionType === "TF" ? "Đúng/Sai" : "4 lựa chọn"})`;
+        }
+      } catch {}
+    }
+
+    function startPhoneQuestionSync() {
+      stopRealtimeLoops(); syncPhoneStateFromFirebase();
+      phoneSyncTimer = setInterval(syncPhoneStateFromFirebase, 1000);
+    }
+
+    async function submitScannedAnswer(student, edgeLetter) {
+      const stg = db.stage; if (!stg || !student) return;
+      const qIdx = stg.qIdx || 0;
+      const qType = normalizeType(stg.questionType);
+      const mappedAns = mapAnswerByQuestionType(edgeLetter, qType);
+      sentAnswersByQuestion[qIdx] = sentAnswersByQuestion[qIdx] || {};
+      if (sentAnswersByQuestion[qIdx][student.id] === mappedAns) return;
+      sentAnswersByQuestion[qIdx][student.id] = mappedAns;
+      try {
+        await fbPutStudentAnswer(stg.code, qIdx, student.id, mappedAns);
+        renderScannerMeta();
+        $("fsStatus").textContent = `Đã gửi: Em ${student.name} - Đáp án ${formatAnswerDisplay(mappedAns, qType)}`;
+      } catch {
+        delete sentAnswersByQuestion[qIdx][student.id];
+      }
+    }
+
+    function decodeGridCell(data, w, x0, y0, size, r, c) {
+      const cell = size / 6;
+      const sx = Math.floor(x0 + (c + 0.5) * cell), sy = Math.floor(y0 + (r + 0.5) * cell);
+      const i = (sy * w + sx) * 4;
+      return (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) < 115 ? 1 : 0;
+    }
+
+    function scanCanvas(c) {
+      buildUniqueMarkers(120);
+      const stg = db.stage; if (!stg) return;
+      const cls = getClass(stg.classId), qType = normalizeType(stg.questionType);
+      const w = c.width, h = c.height, ctx = c.getContext("2d");
+      const data = ctx.getImageData(0, 0, w, h).data;
+      const ov = $("fsOv"); ov.width = w; ov.height = h;
+      const octx = ov.getContext("2d"); octx.clearRect(0, 0, w, h);
+
+      const step = Math.max(80, Math.round(Math.min(w, h) * 0.28));
+      const detections = [];
+      for (let y = 0; y + step <= h; y += Math.round(step * 0.75)) {
+        for (let x = 0; x + step <= w; x += Math.round(step * 0.75)) {
+          const grid = Array.from({ length: 6 }, (_, r) => Array.from({ length: 6 }, (_, col) => decodeGridCell(data, w, x, y, step, r, col)));
+          const match = ROTATION_LOOKUP.get(gridToKey(grid));
+          if (match) detections.push({ x, y, size: step, studentId: match.studentId, edge: edgeFromRotation(match.rotDeg) });
+        }
+      }
+      if (detections.length) {
+        for (const d of detections.slice(0, 8)) {
+          const st = cls.students.find(s => s.id === d.studentId) || { id: d.studentId, code: String(d.studentId).padStart(2, "0"), name: `HS #${d.studentId}` };
+          const mapped = mapAnswerByQuestionType(d.edge, qType);
+          const disp = formatAnswerDisplay(mapped, qType);
+          octx.strokeStyle = "#22c55e"; octx.lineWidth = 3; octx.strokeRect(d.x, d.y, d.size, d.size);
+          octx.fillStyle = "rgba(22,163,74,.9)"; octx.fillRect(d.x, Math.max(0, d.y - 24), 140, 22);
+          octx.fillStyle = "#fff"; octx.font = "bold 13px sans-serif";
+          octx.fillText(`#${st.code} · ${disp}`, d.x + 6, Math.max(16, d.y - 8));
+          submitScannedAnswer(st, d.edge);
+        }
+        return;
+      }
+      const rx = Math.round(w * 0.2), ry = Math.round(h * 0.2), rw = Math.round(w * 0.6), rh = Math.round(h * 0.6);
+      octx.strokeStyle = "#38bdf8"; octx.lineWidth = 2.5; octx.strokeRect(rx, ry, rw, rh);
+    }
+
+    function loopCam() {
+      const v = $("fsVideo");
+      if (stream && v && v.readyState >= 2 && v.videoWidth > 0 && db.stage && performance.now() - lastScan > 550) {
+        lastScan = performance.now();
+        const wc = $("work"); wc.width = Math.min(640, v.videoWidth); wc.height = Math.round(wc.width * v.videoHeight / v.videoWidth);
+        wc.getContext("2d").drawImage(v, 0, 0, wc.width, wc.height); scanCanvas(wc);
+      }
+      raf = requestAnimationFrame(loopCam);
+    }
+    function stopCamera() { clearCamWatchdog(); if (raf) cancelAnimationFrame(raf); raf = null; stream?.getTracks().forEach(t => t.stop()); stream = null; }
+    async function startBackCamera(targetVideo) {
+      const v = targetVideo || $("fsVideo");
+      if (location.protocol === "file:") { const m = "Đang mở file:// — cần HTTPS để bật camera."; showNote(m); if (isScannerMode) setScannerFallbackVisible(true, m); return false; }
+      if (!navigator.mediaDevices?.getUserMedia) { const m = "Trình duyệt không hỗ trợ camera."; if (isScannerMode) setScannerFallbackVisible(true, m); return false; }
+      stopCamera();
+      v.autoplay = true; v.playsInline = true; v.muted = true;
+      v.setAttribute("autoplay", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", ""); v.setAttribute("muted", "");
+      if (isScannerMode) {
+        setScannerFallbackVisible(false, "Đang khởi động camera sau...");
+        camWatchdog = setTimeout(() => { if (!(stream && v.readyState >= 2 && v.videoWidth > 0)) setScannerFallbackVisible(true, "Camera chưa lên hình sau 2 giây — chạm nút bên dưới để mở."); }, 2000);
+      }
+      try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false }); }
+      catch { try { stream = await navigator.mediaDevices.getUserMedia({ video: true }); } catch { stream = null; } }
+      if (!stream) { clearCamWatchdog(); if (isScannerMode) setScannerFallbackVisible(true, "Zalo/trình duyệt chặn camera — chạm nút bên dưới hoặc mở Chrome/Safari."); return false; }
+      v.srcObject = stream;
+      await new Promise(r => { if (v.readyState >= 2 && v.videoWidth > 0) return r(); const onR = () => { if (v.videoWidth > 0) { v.removeEventListener("loadedmetadata", onR); v.removeEventListener("canplay", onR); r(); } }; v.addEventListener("loadedmetadata", onR); v.addEventListener("canplay", onR); setTimeout(r, 2000); });
+      await v.play().catch(() => {});
+      clearCamWatchdog();
+      if (isScannerMode && (!v.videoWidth || v.readyState < 2)) { setScannerFallbackVisible(true, "Camera chưa lên hình sau 2 giây — chạm nút bên dưới để mở."); return false; }
+      if (isScannerMode) setScannerFallbackVisible(false, "Camera sau đã sẵn sàng — đưa thẻ 6x6 vào khung quét.");
+      raf = requestAnimationFrame(loopCam);
+      return true;
+    }
+
+    function resolveClassIdFromSession(sessionCode) {
+      const prefix = (sessionCode || "").split("-")[0]?.trim();
+      const matched = db.classes.find(c => c.id.toUpperCase() === prefix?.toUpperCase() || c.name.toUpperCase() === prefix?.toUpperCase());
+      return matched ? matched.id : (db.setupClassId || "7A7");
+    }
+    function enterScannerFullscreen(classId, sessionCode, autoCam = true) {
+      const cls = getClass(classId || resolveClassIdFromSession(sessionCode));
+      const code = sessionCode || getSessionCodeForClass(cls.id);
+      isScannerMode = true; document.body.classList.add("scanner-mode");
+      db.setupClassId = cls.id; db.stage = { classId: cls.id, deckId: db.setupDeckId || "d1", qIdx: 0, questionType: "MCQ", code };
+      save(); renderScannerMeta(); startPhoneQuestionSync();
+      if (autoCam) startBackCamera($("fsVideo"));
+    }
+
+    // --- CARDS & STUDENTS IMPORT ---
+    function clampCardCount(n) { return Math.max(1, Math.min(100, Math.round(Number(n) || 40))); }
+    function renderCards() {
+      buildUniqueMarkers(120);
+      const cls = getClass($("cardClassSelect").value || db.classes[0].id);
+      const count = clampCardCount($("cardCountInput").value || db.cardPrintCount || 40);
+      db.cardPrintCount = count; $("cardCountInput").value = count; save();
+      const container = $("cardsGrid"); container.innerHTML = ""; const jobs = [];
+      for (let i = 0; i < count; i += 2) {
+        const sheet = document.createElement("div"); sheet.className = "print-sheet";
+        for (let k = 0; k < 2 && (i + k) < count; k++) {
+          const idx = i + k, st = cls.students[idx], studentId = st ? st.id : idx + 1;
+          const code = st ? st.code : String(idx + 1).padStart(2, "0"), name = st ? st.name : `Học sinh ${code}`;
+          const canvasId = `m6x6_${cls.id}_${idx}`;
+          const card = document.createElement("div"); card.className = "matrix-card";
+          card.innerHTML = `<span class="edge-label edge-top">A (Đ)</span><span class="edge-label edge-right">B (S)</span><span class="edge-label edge-bottom">C (Đ)</span><span class="edge-label edge-left">D (S)</span><div class="matrix-quiet-zone"><canvas id="${canvasId}" class="matrix-canvas"></canvas></div><div class="card-footer-info">#${code} · ${name} · Lớp ${cls.name}</div>`;
+          sheet.appendChild(card); jobs.push({ canvasId, studentId });
+        }
+        if (i + 1 < count) { const cut = document.createElement("div"); cut.className = "cut-line"; sheet.appendChild(cut); }
+        container.appendChild(sheet);
+      }
+      jobs.forEach(({ canvasId, studentId }) => { const el = document.getElementById(canvasId); if (el) drawMarkerCanvas(el, studentId, 360); });
+    }
+
+    function parseStudentsFromRows(rows) {
+      const out = [];
+      for (const row of rows) {
+        if (!Array.isArray(row) || !row.length) continue;
+        const c0 = String(row[0] ?? "").trim(), c1 = String(row[1] ?? "").trim();
+        if (/^(stt|số tt|mã|id|no)$/i.test(c0) || /họ.*tên|fullname/i.test(c1) || (!c0 && !c1)) continue;
+        const idx = out.length + 1;
+        out.push({ id: idx, code: /^\d+$/.test(c0) ? c0.padStart(2, "0") : (c0 || String(idx).padStart(2, "0")), name: c1 || c0 });
+      }
+      return out;
+    }
+    function upsertClassStudents(className, students) {
+      if (!students.length) return;
+      const clean = String(className || "Lớp mới").trim();
+      let cls = db.classes.find(c => c.name.toLowerCase() === clean.toLowerCase() || c.id.toLowerCase() === clean.toLowerCase());
+      if (!cls) { cls = { id: clean, name: clean, students: [], scores: {}, history: [], answersByQuestion: {} }; db.classes.push(cls); }
+      cls.students = students;
+    }
+    async function handleStudentFileImport(file) {
+      const statusEl = $("studentImportStatus"), targetVal = $("importTargetClass").value, ext = (file.name.split(".").pop() || "").toLowerCase();
+      statusEl.textContent = `Đang đọc ${file.name}...`;
+      try {
+        if (ext === "xlsx" || ext === "xls") {
+          const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+          let total = 0;
+          for (const sheetName of wb.SheetNames) {
+            const students = parseStudentsFromRows(XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" }));
+            if (!students.length) continue;
+            upsertClassStudents(targetVal === "__AUTO__" ? sheetName : getClass(targetVal).name, students);
+            total++;
+          }
+          save(); renderClasses(); statusEl.textContent = `Đã nạp thành công ${total} Sheet Excel!`; return;
+        }
+        let text = "";
+        if (ext === "docx") text = (await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value || "";
+        else if (ext === "pdf") text = await extractPdfText(file);
+        else text = await extractImageOcrVi(file, (msg) => { statusEl.textContent = msg; });
+        const students = parseStudentsFromRows(text.split(/\r?\n/).map(s => s.trim()).filter(Boolean).map((line, i) => {
+          const m = line.match(/^(\d{1,3})[.)\-\s\t]+(.+)$/);
+          return m ? [m[1], m[2].trim()] : [String(i + 1), line];
+        }));
+        const targetName = targetVal === "__AUTO__" ? (file.name.replace(/\.[^.]+$/, "") || "Lớp mới") : getClass(targetVal).name;
+        upsertClassStudents(targetName, students);
+        save(); renderClasses(); statusEl.textContent = `Đã cập nhật ${students.length} học sinh cho lớp ${targetName}.`;
+      } catch (err) { statusEl.textContent = `Lỗi đọc file: ${err?.message || err}`; }
+    }
+    function populateImportClassSelect() {
+      $("importTargetClass").innerHTML = `<option value="__AUTO__">Tự động theo tên Sheet / Tạo lớp mới</option>` + db.classes.map(c => `<option value="${c.id}">Ghi đè lớp: ${c.name}</option>`).join("");
+    }
+    function renderQrCode(el, link, size = 160) {
+      if (!el) return; el.innerHTML = "";
+      if (typeof window.QRCode === "function") new QRCode(el, { text: link, width: size, height: size, colorDark: "#0f172a", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+    }
+    const getSessionCodeForClass = (classId) => (db.stage?.classId === getClass(classId).id && db.stage.code) ? db.stage.code : `${getClass(classId).name}-ROOM`;
+    function getClassRoomUrl(classId, pairCode) {
+      const cls = getClass(classId), code = pairCode || getSessionCodeForClass(cls.id);
+      const baseUrl = /^https?:$/i.test(window.location.protocol) ? new URL(window.location.href) : new URL("https://sinhthaydong.github.io/sinhhocthaydong-games/index.html");
+      baseUrl.search = ""; baseUrl.searchParams.set("scan", "1"); baseUrl.searchParams.set("session", code);
+      return baseUrl.toString();
+    }
+    function renderClasses() {
+      $("classGrid").innerHTML = db.classes.map(c => `
+        <div class="class-card">
+          <div class="class-hero"><span class="count-pill">${c.students.length} HS</span><span class="class-tag">${c.name}</span></div>
+          <div class="class-body">
+            <button type="button" class="btn-scan-big" onclick="openProjection('${c.id}')">🖥 Trình chiếu &amp; Sync</button>
+            <div class="class-actions">
+              <span style="color:#6d28d9;" onclick="openClassQrModal('${c.id}')">🔗 QR lớp</span>
+              <span style="color:#16a34a;" onclick="openImportStudentsForClass('${c.id}')">📥 Nhập DS</span>
+              <span onclick="renameClass('${c.id}')">✏ Đổi tên</span>
+            </div>
+          </div>
+        </div>`).join("");
+      $("histClassSelect").innerHTML = db.classes.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+      $("cardClassSelect").innerHTML = db.classes.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+      populateImportClassSelect(); renderHistory(); renderCards(); renderDecks();
+    }
+    window.openImportStudentsForClass = (classId) => { populateImportClassSelect(); $("importTargetClass").value = classId; $("studentImportStatus").textContent = ""; $("importStudentsModal").classList.add("open"); };
+    window.openClassQrModal = (classId) => {
+      const cls = getClass(classId), pairCode = getSessionCodeForClass(cls.id), linkPhongHoc = getClassRoomUrl(cls.id, pairCode);
+      $("classQrTitle").textContent = `Mã QR phòng lớp ${cls.name}`; $("classQrLink").textContent = linkPhongHoc;
+      renderQrCode($("qrcode"), linkPhongHoc, 160);
+      $("btnCopyClassQrLink").onclick = async () => { try { await navigator.clipboard.writeText(linkPhongHoc); } catch {} showNote(`Đã copy link phòng lớp ${cls.name}.`); };
+      $("btnOpenProjNow").onclick = () => { $("classQrModal").classList.remove("open"); openProjection(cls.id, pairCode); };
+      $("classQrModal").classList.add("open");
+    };
+    window.renameClass = (id) => { const c = getClass(id); const n = prompt("Tên lớp:", c.name); if (n?.trim()) { c.name = n.trim(); save(); renderClasses(); } };
+    function renderHistory() {
+      const c = getClass($("histClassSelect").value || db.classes[0].id);
+      $("histTable").innerHTML = `<tr><th>Mã</th><th>Họ tên</th><th>Điểm</th></tr>` + c.students.map(s => `<tr><td>${s.code}</td><td>${s.name}</td><td>${(c.scores || {})[s.id] || 0}</td></tr>`).join("");
+    }
+
+    // --- EVENTS ---
+    document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => switchView(b.dataset.view));
+    $("btnCreateClass").onclick = () => { const n = $("newClassName").value.trim(); if (!n) return; db.classes.push({ id: `C_${Date.now()}`, name: n, students: makeStudents(clampCardCount($("newClassSize").value || 35)), scores: {}, history: [], answersByQuestion: {} }); $("newClassName").value = ""; save(); renderClasses(); };
+    $("btnAddDraftQ").onclick = () => { draftQuestions.push({ text: `Câu ${draftQuestions.length + 1}: `, type: "MCQ", options: { A: "", B: "", C: "", D: "" }, key: "A" }); renderDraftQuestions(); };
+    $("btnSaveDeck").onclick = () => {
+      const t = $("deckTitle").value.trim() || "Bộ đề";
+      db.decks.unshift({ id: `D_${Date.now()}`, title: t, questions: JSON.parse(JSON.stringify(draftQuestions)) });
+      save(); renderDecks();
+    };
+    $("btnImportDeckFile").onclick = () => $("deckFileInput").click();
+    $("deckFileInput").onchange = async (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const ext = (f.name.split(".").pop() || "").toLowerCase(), rule = $("answerRuleSelect").value, stEl = $("deckImportStatus");
+      stEl.textContent = `Đang xử lý ${f.name}...`;
+      try {
+        let qs = [];
+        if (ext === "docx") qs = await parseDocxWithFormatting(f, rule);
+        else if (ext === "pdf") qs = parseQuestionsFromText(await extractPdfText(f));
+        else qs = parseQuestionsFromText(await extractImageOcrVi(f, (m) => { stEl.textContent = m; }));
+        db.decks.unshift({ id: `D_${Date.now()}`, title: f.name.replace(/\.[^.]+$/, ""), questions: qs });
+        draftQuestions = JSON.parse(JSON.stringify(qs));
+        save(); renderDraftQuestions(); renderDecks();
+        stEl.textContent = `Đã nhập ${qs.length} lượt câu hỏi (MCQ/TF) từ ${f.name}!`;
+      } catch (err) { stEl.textContent = `Lỗi nhập câu hỏi: ${err?.message || err}`; }
+      e.target.value = "";
+    };
+
+    $("cardClassSelect").onchange = renderCards;
+    $("cardCountInput").onchange = renderCards;
+    $("btnCardDec").onclick = () => { $("cardCountInput").value = clampCardCount((Number($("cardCountInput").value) || 40) - 1); renderCards(); };
+    $("btnCardInc").onclick = () => { $("cardCountInput").value = clampCardCount((Number($("cardCountInput").value) || 40) + 1); renderCards(); };
+    $("btnGenerateAndPrint").onclick = () => { renderCards(); setTimeout(() => window.print(), 150); };
+
+    $("btnOpenImportStudents").onclick = () => { populateImportClassSelect(); $("studentImportStatus").textContent = ""; $("importStudentsModal").classList.add("open"); };
+    $("btnCloseImportStudents").onclick = () => $("importStudentsModal").classList.remove("open");
+    $("btnCloseImportStudents2").onclick = () => $("importStudentsModal").classList.remove("open");
+    $("studentFileInput").onchange = async (e) => { const f = e.target.files?.[0]; if (f) await handleStudentFileImport(f); e.target.value = ""; };
+
+    $("btnCloseClassQr").onclick = () => $("classQrModal").classList.remove("open");
+    $("projDeckSelect").onchange = (e) => { if (!db.stage) return; db.stage.deckId = e.target.value; db.stage.qIdx = 0; syncProjectionQuestionState(); };
+    $("btnPrevQ").onclick = () => setProjectionQuestion((db.stage?.qIdx || 0) - 1);
+    $("btnNextQ").onclick = () => setProjectionQuestion((db.stage?.qIdx || 0) + 1);
+    $("btnResetSession").onclick = async () => {
+      const stg = db.stage; if (!stg) return;
+      if (!confirm(`Xóa toàn bộ dữ liệu phiên ${stg.code} trên Firebase và chơi lại từ đầu?`)) return;
+      const cls = getClass(stg.classId); cls.answersByQuestion = {}; cls.scores = {}; stg.qIdx = 0; save();
+      try { await fbDeleteSession(stg.code); await syncProjectionQuestionState(); $("projSyncStatus").textContent = "Realtime: Đã xóa phiên cũ trên Firebase"; } catch {}
+    };
+    $("btnExitProj").onclick = () => switchView("viewClasses");
+
+    $("btnFsTouchCam").onclick = () => startBackCamera($("fsVideo"));
+    $("btnFsCamOn").onclick = () => startBackCamera($("fsVideo"));
+    $("btnFsSnap").onclick = () => $("snapFile").click();
+    $("btnFsClear").onclick = () => { delete sentAnswersByQuestion[db.stage?.qIdx || 0]; renderScannerMeta(); $("fsStatus").textContent = "Đã xóa bộ nhớ chống trùng của câu hiện tại."; };
+    $("btnFsExit").onclick = () => { isScannerMode = false; document.body.classList.remove("scanner-mode"); clearCamWatchdog(); stopCamera(); switchView("viewClasses"); };
+    $("histClassSelect").onchange = renderHistory;
+
+    $("snapFile").onchange = (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const img = new Image(), u = URL.createObjectURL(f);
+      img.onload = () => { const wc = $("work"); wc.width = Math.min(900, img.naturalWidth); wc.height = Math.round(wc.width * img.naturalHeight / img.naturalWidth); wc.getContext("2d").drawImage(img, 0, 0, wc.width, wc.height); scanCanvas(wc); URL.revokeObjectURL(u); };
+      img.src = u; e.target.value = "";
+    };
+
+    window.addEventListener("pagehide", () => { stopCamera(); stopRealtimeLoops(); });
+    window.addEventListener("DOMContentLoaded", () => {
+      buildUniqueMarkers(120); load();
+      $("cardCountInput").value = clampCardCount(db.cardPrintCount || 40);
+      renderDraftQuestions(); renderClasses();
+      const params = new URLSearchParams(location.search);
+      if (params.get("scan") === "1" || params.get("mode") === "scanner") {
+        enterScannerFullscreen(params.get("class") || "", params.get("session") || params.get("pair") || params.get("sid") || "", true);
+      }
+    });
+  </script>
+</body>
+</html>
